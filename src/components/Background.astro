@@ -1,4 +1,8 @@
 ---
+import ropePhone from '../assets/stills/about-phone.webp';
+import ropeWide from '../assets/stills/about-wide.webp';
+import { links, mailto } from '../data/links';
+
 const experience = [
   {
     when: '2025-2026',
@@ -26,151 +30,194 @@ const experience = [
 ];
 ---
 
-<section id="experience" class="wrap beside" aria-labelledby="experience-title">
-  <h2 class="title" id="experience-title">Experience</h2>
-  <ol>
-    {
-      experience.map(({ when, role, where, what }) => (
+<section id="about" class="on-grey" aria-labelledby="about-title">
+  <div class="wrap">
+    <h2 class="sr-only" id="about-title">About me</h2>
+    <p class="statement">
+      I've already run client work in a marketing agency I <span>co-founded</span>. Now I want to do the analysis full
+      time.
+    </p>
+    <picture>
+      <source media="(max-width: 1099px)" srcset={ropePhone.src} width={ropePhone.width} height={ropePhone.height} />
+      <img src={ropeWide.src} width={ropeWide.width} height={ropeWide.height} alt="" loading="lazy" />
+    </picture>
+
+    <section aria-labelledby="experience-title">
+      <h3 class="name" id="experience-title">Experience</h3>
+      <ol>
+        {
+          experience.map(({ when, role, where, what }) => (
+            <li>
+              <p class="when">{when.replace('-', '–')}</p>
+              <div>
+                <h4 class="entry">{role}</h4>
+                <p class="quiet">{where}</p>
+                {what.map((text) => (
+                  <p class="more">{text}</p>
+                ))}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section aria-labelledby="education-title">
+      <h3 class="name" id="education-title">Education</h3>
+      <ol>
         <li>
-          <p class="when">{when.replace('-', '–')}</p>
+          <p class="when">2025–2028</p>
           <div>
-            <h3 class="entry">{role}</h3>
-            <p class="where">{where}</p>
-            {what.map((text) => (
-              <p>{text}</p>
-            ))}
+            <h4 class="entry"><span lang="cs">Ostravská univerzita</span></h4>
+            <p class="quiet">University of Ostrava</p>
+            <p class="more">
+              Bc. Applied Informatics (<span lang="cs">Aplikovaná informatika</span>). In progress, expected June 2028.
+            </p>
           </div>
         </li>
-      ))
-    }
-  </ol>
-
-  <div class="study">
-    <section aria-labelledby="education-title">
-      <h2 class="name" id="education-title">Education</h2>
-      <p class="when">2025–2028</p>
-      <h3 class="entry"><span lang="cs">Ostravská univerzita</span></h3>
-      <p class="where">University of Ostrava</p>
-      <p>
-        Bc. Applied Informatics (<span lang="cs">Aplikovaná informatika</span>). In progress, expected June 2028.
-      </p>
-      <p class="when">2021–2025</p>
-      <h3 class="entry"><span lang="cs">Střední škola informačních technologií, Ostrava</span></h3>
-      <p class="where">Secondary school of information technology</p>
-      <p>
-        Computer Networks (<span lang="cs">Počítačové sítě</span>), finished with the <span lang="cs">maturita</span>{' '}
-        (school-leaving exam). Foundations in Python, C# and web development.
-      </p>
+        <li>
+          <p class="when">2021–2025</p>
+          <div>
+            <h4 class="entry"><span lang="cs">Střední škola informačních technologií, Ostrava</span></h4>
+            <p class="quiet">Secondary school of information technology</p>
+            <p class="more">
+              Computer Networks (<span lang="cs">Počítačové sítě</span>), finished with the <span lang="cs">maturita</span>{' '}
+              (school-leaving exam). Foundations in Python, C# and web development.
+            </p>
+          </div>
+        </li>
+      </ol>
     </section>
 
     <section aria-labelledby="certifications-title">
-      <h2 class="name" id="certifications-title">Certifications</h2>
+      <h3 class="name" id="certifications-title">Certifications</h3>
       <ul>
-        <li><b>Business Analyst in SQL Associate</b>DataCamp, in progress</li>
-        <li><b>Agents and Workflows</b>OpenAI Academy, July 2026</li>
-        <li><b>AI Fluency: Framework &amp; Foundations</b>Anthropic</li>
-        <li><b>Python 101 for Data Science</b>IBM / CognitiveClass.ai, February 2025</li>
+        <li><b>Business Analyst in SQL Associate</b><span>DataCamp, in progress</span></li>
+        <li><b>Agents and Workflows</b><span>OpenAI Academy, July 2026</span></li>
+        <li><b>AI Fluency: Framework &amp; Foundations</b><span>Anthropic</span></li>
+        <li><b>Python 101 for Data Science</b><span>IBM / CognitiveClass.ai, February 2025</span></li>
       </ul>
     </section>
 
     <section aria-labelledby="skills-title">
-      <h2 class="name" id="skills-title">Skills</h2>
+      <h3 class="name" id="skills-title">Skills</h3>
       <ul>
-        <li><b>SQL</b>Intermediate: joins, aggregation, subqueries</li>
-        <li><b>Excel data modelling</b></li>
-        <li><b>Python</b></li>
-        <li><b>Market and competitor analysis</b></li>
-        <li><b>AI tooling</b></li>
-        <li><b>Languages</b>Czech, native. English, professional working proficiency</li>
+        <li><b>SQL</b><span>Intermediate: joins, aggregation, subqueries</span></li>
+        <li><b>Also</b><span>Excel data modelling, Python, market and competitor analysis, AI tooling</span></li>
+        <li><b>Languages</b><span>Czech, native. English, professional working proficiency</span></li>
       </ul>
+      <div class="actions">
+        <a class="button" href={mailto}>Email Jan</a>
+        <a class="link" href={links.cv} download>Download CV</a>
+      </div>
     </section>
   </div>
 </section>
 
 <style>
-  #experience {
+  .on-grey {
+    position: relative;
+    overflow: clip;
     padding-block: var(--section);
   }
-  .title {
-    margin-bottom: 56px;
+  .statement {
+    max-width: 21ch;
+    font-size: var(--display);
+    font-weight: 600;
+    line-height: 0.96;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
   }
-  ol {
-    padding: 0;
-    list-style: none;
-    border-bottom: 2px solid var(--ink);
-  }
-  ol > li {
-    display: grid;
-    gap: 10px;
-    padding-block: 28px 32px;
-    border-top: 2px solid var(--ink);
-  }
-  /* Dates are set like the price labels on the machine's rail. */
-  .when {
-    justify-self: start;
-    align-self: start;
-    width: fit-content;
-    padding: 0.4em 0.62em 0.44em;
-    border-radius: 8px;
-    background: var(--ink);
-    color: var(--white);
-    font: 400 1.5rem/1 var(--display);
+  .statement span {
     white-space: nowrap;
   }
-  .where {
-    color: var(--muted-green);
-    font-weight: 500;
+  /* The rope lies across the page between the two parts, or down the right margin where there is one. */
+  picture {
+    display: block;
+    margin: 40px calc(-1 * var(--side)) 24px;
+    pointer-events: none;
   }
-  .where ~ p {
-    margin-top: 12px;
+  img {
+    width: 100%;
+    height: auto;
   }
 
-  .study {
+  section section {
+    padding-block: 32px 0;
+  }
+  section section + section {
+    margin-top: 64px;
+  }
+  section section .name {
+    margin-bottom: 20px;
+  }
+  li {
     display: grid;
-    gap: 64px;
-    margin-top: 72px;
+    gap: 4px 32px;
+    padding-block: 20px;
+    border-top: 1px solid var(--rule);
   }
-  .study .name {
-    margin-bottom: 24px;
-    font-size: clamp(1.75rem, 1.5rem + 1vw, 2.375rem);
+  ul li {
+    padding-block: 14px;
   }
-  .study .when {
-    margin-bottom: 12px;
-    font-size: 1.125rem;
+  .when,
+  li > span {
+    color: var(--quiet);
+    font-variant-numeric: tabular-nums;
   }
-  .study p + .when {
+  h4 {
+    font-weight: 600;
+  }
+  .more {
+    margin-top: 12px;
+  }
+  .actions {
     margin-top: 32px;
-  }
-  .study .entry {
-    font-size: 1.1875rem;
-  }
-  .study li + li {
-    margin-top: 16px;
-  }
-  .study b {
-    display: block;
   }
 
   @media (min-width: 700px) {
-    ol > li {
-      grid-template-columns: 232px 1fr;
-      gap: 32px;
+    li {
+      grid-template-columns: 9.5rem 1fr;
+      padding-block: 24px 28px;
     }
-    ol .when {
-      justify-self: stretch;
-      width: auto;
-      font-size: 1.625rem;
-      text-align: center;
-    }
-    .study {
-      grid-template-columns: 1fr 1fr;
-      gap: 64px 48px;
-      margin-top: 96px;
+    ul li {
+      grid-template-columns: 5fr 6fr;
+      padding-block: 16px;
     }
   }
   @media (min-width: 1100px) {
-    .study {
-      grid-template-columns: 5fr 4fr 3fr;
+    /* Leaves the margin to the rope. */
+    .statement {
+      max-width: min(21ch, 74vw - var(--side));
+    }
+    picture {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: min(27.8vw, 480px);
+      margin: 0;
+    }
+    section section {
+      display: grid;
+      grid-template-columns: 4fr 9fr;
+      gap: 32px;
+      max-width: 78%;
+      margin-top: 88px;
+      padding: 0;
+    }
+    section .statement ~ section:first-of-type {
+      margin-top: 152px;
+    }
+    /* The heading stays beside its rows for as long as they last. */
+    section section .name {
+      position: sticky;
+      top: 32px;
+      align-self: start;
+      margin: 18px 0 0;
+    }
+    .actions {
+      grid-column: 2;
+      margin-top: 8px;
     }
   }
 </style>

@@ -1,68 +1,64 @@
 @font-face {
-  font-family: 'Tilt Warp';
+  font-family: 'Host Grotesk Variable';
   font-display: swap;
-  src: url('../../node_modules/@fontsource/tilt-warp/files/tilt-warp-latin-ext-400-normal.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+1E00-1E9F;
-}
-@font-face {
-  font-family: 'Tilt Warp';
-  font-display: swap;
-  src: url('../../node_modules/@fontsource/tilt-warp/files/tilt-warp-latin-400-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+2000-206F, U+20AC;
-}
-@font-face {
-  font-family: 'Golos Text Variable';
-  font-display: swap;
-  font-weight: 400 900;
-  src: url('../../node_modules/@fontsource-variable/golos-text/files/golos-text-latin-ext-wght-normal.woff2')
+  font-weight: 300 800;
+  src: url('../../node_modules/@fontsource-variable/host-grotesk/files/host-grotesk-latin-ext-wght-normal.woff2')
     format('woff2');
   unicode-range: U+0100-02BA, U+1E00-1E9F;
 }
 @font-face {
-  font-family: 'Golos Text Variable';
+  font-family: 'Host Grotesk Variable';
   font-display: swap;
-  font-weight: 400 900;
-  src: url('../../node_modules/@fontsource-variable/golos-text/files/golos-text-latin-wght-normal.woff2') format('woff2');
+  font-weight: 300 800;
+  src: url('../../node_modules/@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2')
+    format('woff2');
   unicode-range: U+0000-00FF, U+2000-206F, U+20AC;
 }
 
 :root {
-  --body: #7ed348;
-  --ink: #1b1f4b;
-  --recess: #2f3568;
-  --glass: #f1f6ff;
-  --white: #fff;
-  --orange: #ff8a00;
-  --muted: #4a4f7d;
-  --muted-green: #2f3568;
-  --muted-ink: #b9c0e6;
-  --line: rgb(27 31 75 / 0.2);
+  --charcoal: #1c1c1d;
+  --raised: #29292b;
+  --grey: #e6e8ea;
+  --on-dark: #ecedee;
+  --on-dark-quiet: #a6a8ac;
+  --on-light: #1c1c1d;
+  --on-light-quiet: #54575c;
+  --rope: #e5371f;
 
-  --display: 'Tilt Warp', 'Arial Rounded MT Bold', sans-serif;
-  --text: 'Golos Text Variable', system-ui, sans-serif;
-  --code: ui-monospace, Menlo, Consolas, monospace;
+  --ground: var(--charcoal);
+  --ink: var(--on-dark);
+  --quiet: var(--on-dark-quiet);
+  --rule: rgb(236 237 238 / 0.2);
 
-  --title: clamp(3rem, 1.75rem + 5.1vw, 5.5rem);
-  --name: clamp(2rem, 1.6rem + 1.6vw, 3rem);
-  --entry: clamp(1.3125rem, 1.24rem + 0.3vw, 1.5rem);
-  --small: clamp(0.9375rem, 0.9rem + 0.15vw, 1.0625rem);
+  --text: 'Host Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
+  --giant: min(27vw, 45svh);
+  --display: clamp(3rem, 1.4rem + 6.6vw, 7.5rem);
+  --name: clamp(1.75rem, 1.45rem + 1.3vw, 2.75rem);
+  --entry: clamp(1.25rem, 1.16rem + 0.4vw, 1.5rem);
+  --small: 0.9375rem;
 
   --side: 20px;
-  --section: 96px;
-  --channel: 0px;
+  --section: 104px;
+  --bar: 56px;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 @media (min-width: 700px) {
   :root {
-    --side: 32px;
-    --section: 144px;
+    --side: 40px;
+    --section: 168px;
+    --bar: 64px;
   }
 }
-/* The channel for the rolling can takes room only where that can exists. */
-@media (min-width: 1200px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  :root {
-    --channel: 112px;
-  }
+.on-grey {
+  --ground: var(--grey);
+  --ink: var(--on-light);
+  --quiet: var(--on-light-quiet);
+  --rule: rgb(28 28 29 / 0.22);
+}
+.on-grey,
+.on-charcoal {
+  background: var(--ground);
+  color: var(--ink);
 }
 
 *,
@@ -74,13 +70,11 @@
   margin: 0;
 }
 html {
-  background: var(--body);
-  color: var(--ink);
-  font: 400 1.0625rem/1.45 var(--text);
+  background: var(--charcoal);
+  font: 400 1.125rem/1.45 var(--text);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scrollbar-color: var(--ink) var(--body);
-  caret-color: var(--ink);
+  scrollbar-color: #6c6e73 var(--charcoal);
 }
 @media (min-width: 700px) {
   html {
@@ -97,142 +91,121 @@ body {
   flex-direction: column;
   min-height: 100dvh;
   overflow-x: clip;
-}
-::selection {
-  background: var(--ink);
-  color: var(--white);
+  background: var(--ground);
+  color: var(--ink);
 }
 main {
   flex: 1;
 }
-main.wrap,
-header.wrap {
-  width: 100%;
+::selection {
+  background: var(--rope);
+  color: #fff;
 }
 :focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
-}
-.on-ink :focus-visible {
-  outline-color: var(--orange);
-}
-.on-ink ::selection {
-  background: var(--orange);
-  color: var(--ink);
+  outline: 3px solid var(--rope);
+  outline-offset: 4px;
+  border-radius: 3px;
 }
 
 h1,
 h2,
 h3 {
-  font-weight: 400;
+  font-weight: 600;
   text-wrap: balance;
 }
-.title {
-  font: 400 var(--title) / 1 var(--display);
-  letter-spacing: -0.02em;
+.display {
+  font-size: var(--display);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
 }
 .name {
-  font: 400 var(--name) / 1.04 var(--display);
-  letter-spacing: -0.01em;
+  font-size: var(--name);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
 }
 .entry {
   font-size: var(--entry);
-  font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
 }
-.note {
-  font-size: var(--small);
-  color: var(--muted);
+.quiet {
+  color: var(--quiet);
 }
 p {
   max-width: 62ch;
   text-wrap: pretty;
 }
-strong,
 b {
   font-weight: 600;
 }
 ul,
-dl {
+ol {
   padding: 0;
   list-style: none;
 }
-dd {
-  margin: 0;
-}
 img,
-svg,
 canvas {
   display: block;
 }
-a {
-  color: inherit;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.2em;
-}
-.link {
-  font-weight: 600;
-  display: inline-block;
-  padding-block: 10px;
-}
-@media (hover: hover) and (pointer: fine) {
-  .link:hover {
-    text-decoration-thickness: 4px;
-  }
-}
-
 .wrap {
-  max-width: 1440px;
+  width: 100%;
+  max-width: 1600px;
   margin-inline: auto;
   padding-inline: var(--side);
 }
-/* Sections beside the channel keep clear of it. */
-.beside {
-  padding-right: calc(var(--side) + var(--channel) * 1.4);
-}
 
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.24em;
+}
+.link {
+  display: inline-block;
+  padding-block: 11px;
+  font-weight: 500;
+}
+[hidden] {
+  display: none !important; /* also for elements whose class sets a display */
+}
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  padding: 8px 22px;
-  border: 2px solid var(--ink);
-  border-radius: 12px;
-  background: none;
-  color: var(--ink);
-  font: 600 1.0625rem/1.2 var(--text);
+  min-height: 50px;
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--ink);
+  color: var(--ground);
+  font: 600 1.125rem/1.2 var(--text);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
   transition:
     transform 160ms var(--ease-out),
-    background-color 160ms ease,
-    color 160ms ease;
+    background-color 160ms ease;
 }
-.button:active {
+.button:active,
+.link:active {
   transform: scale(0.97);
 }
-.button.primary {
-  background: var(--ink);
-  color: var(--white);
-}
-.on-ink .button {
-  border-color: var(--white);
-  color: var(--white);
+.link {
+  transition: transform 160ms var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
+  a:not(.button):hover {
+    text-decoration-line: underline;
+    text-decoration-thickness: 3px;
+  }
   .button:hover {
-    background: var(--ink);
-    color: var(--white);
+    background: color-mix(in srgb, var(--ink) 84%, var(--ground));
   }
-  .button.primary:hover {
-    background: var(--recess);
-  }
-  .on-ink .button:hover {
-    background: var(--white);
-    color: var(--ink);
-  }
+}
+/* The button of a part and the link beside it. */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 28px;
 }
 
 .sr-only {
@@ -244,70 +217,15 @@ a {
   white-space: nowrap;
 }
 .skip {
-  position: absolute;
+  position: fixed;
   z-index: 10;
   top: 8px;
   left: 8px;
   padding: 12px 18px;
-  border-radius: 12px;
-  background: var(--ink);
-  color: var(--white);
+  border-radius: 3px;
+  background: var(--on-dark);
+  color: var(--on-light);
 }
 .skip:not(:focus) {
   transform: translateY(-200%);
-}
-
-/* A column of cans: one picture per can, repeated upwards from the rail. */
-.column {
-  align-self: end;
-  justify-self: center;
-  width: var(--can);
-  height: calc(var(--cans) * var(--pitch));
-  background: center bottom / 100% var(--pitch) repeat-y;
-}
-.column[data-drink='gorilla'] {
-  background-image: url('../assets/cans/gorilla.webp');
-}
-.column[data-drink='reign'] {
-  background-image: url('../assets/cans/reign.webp');
-}
-.column[data-drink='ghost'] {
-  background-image: url('../assets/cans/ghost.webp');
-}
-.column[data-drink='prime'] {
-  background-image: url('../assets/cans/prime.webp');
-}
-.column[data-drink='celsius'] {
-  background-image: url('../assets/cans/celsius.webp');
-}
-.column[data-drink='nocco'] {
-  background-image: url('../assets/cans/nocco.webp');
-}
-/* The security policy forbids style attributes, so the counts in data/drinks.ts are mapped here. */
-.column[data-cans='19'] {
-  --cans: 19;
-}
-.column[data-cans='18'] {
-  --cans: 18;
-}
-.column[data-cans='17'] {
-  --cans: 17;
-}
-.column[data-cans='16'] {
-  --cans: 16;
-}
-.column[data-cans='7'] {
-  --cans: 7;
-}
-.column[data-sinks='13'] {
-  --sinks: 13;
-}
-.column[data-sinks='9'] {
-  --sinks: 9;
-}
-.column[data-sinks='8'] {
-  --sinks: 8;
-}
-.column[data-sinks='0'] {
-  --sinks: 0;
 }

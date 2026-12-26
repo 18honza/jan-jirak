@@ -1,27 +1,22 @@
 ---
 import { links, mailto, tel } from '../data/links';
-import Head from './Head.astro';
 ---
 
-<section id="contact" class="on-ink" aria-labelledby="contact-title">
+<section id="contact" class="on-charcoal" aria-labelledby="contact-title">
   <div class="wrap">
-    <div class="text">
-      <h2 class="title" id="contact-title">Get in touch</h2>
-      <div class="address">
-        <a class="mail" href={mailto} data-address>{links.email}</a>
-        <button class="button" type="button" data-copy hidden>Copy email</button>
-        <p class="hint" role="status" data-hint></p>
-      </div>
+    <div class="beside">
+      <h2 class="display" id="contact-title">Write or call.</h2>
       <ul>
-        <li><a class="link" href={tel}>Call {links.phone}</a></li>
-        <li><a class="link" href={links.linkedin}>LinkedIn</a></li>
-        <li><a class="link" href={links.cv} download>Download CV</a></li>
+        <li><a href={tel}>{links.phone}</a></li>
+        <li><a href={links.linkedin}>LinkedIn</a></li>
+        <li><a href={links.github}>GitHub</a></li>
+        <li><a href={links.cv} download>Download CV</a></li>
       </ul>
     </div>
-    <div class="tray" data-tray>
-      <Head />
-      <div class="rested"></div>
-      <div class="lip"></div>
+    <a class="mail" href={mailto} data-address>{links.email}</a>
+    <div class="copy">
+      <button class="button" type="button" data-copy hidden>Copy email</button>
+      <p class="quiet" role="status" data-hint></p>
     </div>
   </div>
 </section>
@@ -32,121 +27,67 @@ import Head from './Head.astro';
 
 <style>
   section {
-    background: var(--ink);
-    color: var(--white);
-    padding-top: var(--section);
+    padding-block: 12vw 48px;
   }
-  .wrap {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 56px;
+  /* The phone hangs on the right of this part, down to where stage/route-plan.ts ends it. */
+  .beside {
+    min-height: 74vw;
+    padding-right: 38vw;
   }
-  .address {
+  h2 {
+    max-width: 6ch;
+    font-size: min(var(--display), 13vw);
+  }
+  ul {
+    margin-top: 24px;
+  }
+  li a {
+    display: inline-block;
+    padding-block: 9px;
+    font-size: min(var(--entry), 5.7vw);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+  .mail {
+    display: block;
+    width: fit-content;
+    margin-top: 24px;
+    /* The address on one line, from edge to edge. */
+    font-size: min(8.2rem, (100vw - 2 * var(--side)) / 10.6);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.045em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .copy {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 16px 24px;
-    margin-top: 36px;
-  }
-  .mail {
-    font: 400 min(2rem, (100vw - 2 * var(--side)) / 12.4) / 1.2 var(--display);
-    letter-spacing: -0.01em;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.18em;
-    white-space: nowrap;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .mail:hover {
-      text-decoration-thickness: 4px;
-    }
+    gap: 8px 24px;
+    min-height: 50px;
+    margin-top: 24px;
   }
   .button {
     min-width: 8.75rem; /* "Copied" is shorter; the button keeps its size */
   }
-  .hint {
-    flex-basis: 100%;
-    min-height: 1.45em;
-    margin-top: -6px;
+  .copy p {
     font-size: var(--small);
-    color: var(--muted-ink);
   }
-  ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 36px;
-    margin-top: 4px;
-  }
-
-  /* The slot at the bottom of the machine, where the can ends up. */
-  .tray {
-    position: relative;
-    height: 300px;
-    overflow: hidden;
-    border-radius: 22px;
-    background: linear-gradient(rgb(27 31 75 / 0.55), transparent 90px) var(--recess);
-  }
-  .tray :global(.head) {
-    position: absolute;
-    left: 5%;
-    bottom: -4px;
-    width: 280px;
-  }
-  .rested {
-    position: absolute;
-    right: 8%;
-    bottom: 26px;
-    width: clamp(84px, 26vw, 132px);
-    aspect-ratio: 3;
-    background: url('../assets/cans/blank-orange.webp') center / contain no-repeat;
-  }
-  .lip {
-    position: absolute;
-    inset: auto 0 0;
-    height: 28px;
-    background: #14173d;
-    border-top: 2px solid #4a4f7d;
-  }
-
-  @media (min-width: 1024px) {
-    .wrap {
-      grid-template-columns: minmax(0, 1fr) 452px;
-      gap: 40px;
-      align-items: end;
+  @media (min-width: 700px) {
+    section {
+      padding-block: 7vw 56px;
     }
-    .text {
-      padding-bottom: 8px;
+    .beside {
+      min-height: 33vw;
+      padding: 0 34vw 32px 0;
+    }
+    h2 {
+      max-width: none;
     }
     .mail {
-      font-size: clamp(2.25rem, 3.4vw, 2.6rem);
+      margin-top: 0;
     }
-    .tray {
-      height: 340px;
-    }
-    .tray :global(.head) {
-      left: 20px;
-      bottom: -18px;
-      width: 310px;
-    }
-    .rested {
-      right: 28px;
-      width: 108px;
-    }
-  }
-  /* With the channel, the 3D can arrives by itself. */
-  :global(.rolls) .rested {
-    visibility: hidden;
-  }
-  :global(.rolls) .tray {
-    border-top-right-radius: 0;
-    background: var(--recess);
-  }
-  /* The shadow of the upper edge fades out where the channel opens into the tray. */
-  :global(.rolls) .tray::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto;
-    height: 110px;
-    background: linear-gradient(rgb(20 23 61 / 0.85), transparent);
-    mask: linear-gradient(90deg, #000 calc(100% - var(--channel) - 40px), transparent calc(100% - var(--channel) + 24px));
   }
 </style>

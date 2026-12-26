@@ -5,7 +5,6 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-import { drinks } from '../src/data/drinks.ts';
 
 const URL_SET = 'https://example.cz';
 const TOKEN = 'test-token';
@@ -36,31 +35,6 @@ test('all five pages are built', () => {
     'privacy/cs/index.html',
     'privacy/index.html',
   ]);
-});
-
-test('the columns show the figures from the database', () => {
-  // name, total, per school, cans in total, cans that sink. Worked out with SQL on the sample database.
-  const expected = [
-    ['Gorilla', 18816, 6272, 19, 13],
-    ['Reign', 18270, 9135, 18, 9],
-    ['Ghost', 18205, 9103, 18, 9],
-    ['Prime', 17380, 8690, 17, 8],
-    ['Celsius', 16300, 8150, 16, 8],
-    ['Nocco', 6768, 6768, 7, 0],
-  ];
-  assert.deepEqual(
-    drinks.map((d) => [d.name, d.total, d.perSchool, d.cans, d.sinks]),
-    expected,
-  );
-});
-
-test('every column height in the page has its CSS rule', () => {
-  const html = read(plain, 'index.html');
-  for (const name of ['cans', 'sinks']) {
-    const values = [...html.matchAll(new RegExp(`data-${name}="(\\d+)"`, 'g'))].map((m) => m[1]);
-    assert.equal(values.length, 6);
-    for (const value of values) assert.match(css, new RegExp(`\\[data-${name}=["']?${value}["']?\\][^}]*--${name}:\\s*${value}`));
-  }
 });
 
 test('no page needs inline code, which the security policy blocks', () => {
@@ -109,25 +83,93 @@ test('the facts read as written, with no words run together', () => {
   for (const words of [
     "I've already run client work in a marketing agency I co-founded.",
     'finished with the maturita (school-leaving exam). Foundations',
-    'Sample data from my vending machine project. 1 can = 1,000 CZK, rounded.',
-    'Optimizer tab with a sample portfolio, not my account.',
-    'It has four screens: catalogue, event detail, checkout and sign-up.',
-    'Mock data',
+    "I'm 20, I study applied informatics in Ostrava, and I'm looking for my first full job as a business or data analyst.",
+    'Sample portfolio, not my account.',
+    'AI-assisted: daily research runs through Claude Code.',
+    'Sample data. Claude was my tutor and helped draft the write-up.',
+    'Mock data. It is not a live product.',
   ]) {
     assert.ok(text.includes(words), words);
   }
 });
 
-test('the dashboard lists its six tabs in order', () => {
-  const tabs = [...read(plain, 'index.html').matchAll(/<dt[^>]*>([^<]+)</g)].map((m) => m[1]);
-  assert.deepEqual(tabs, [
-    'Overview',
-    'Positions and signals',
-    'Orders and history',
-    'Plays and research',
-    'Optimizer',
-    'Risk',
+test('without scripts the first screen is a heading and five labelled links', () => {
+  const html = read(plain, 'index.html');
+  assert.deepEqual([...html.matchAll(/<h1[^>]*>([^<]+)</g)].map((m) => m[1]), ['Jan Jirák']);
+  const links = [...html.matchAll(/<a href="([^"]+)"[^>]*data-charm="\w+"[^>]*>\s*<span>([^<]+)</g)].map((m) => [m[2], m[1]]);
+  assert.deepEqual(links, [
+    ['Projects', '#projects'],
+    ['Outside work', '#outside'],
+    ['About me', '#about'],
+    ['Contact', '#contact'],
+    ['Download CV', '/cv/Jan-Jirak-CV.pdf'],
   ]);
+});
+
+test('without scripts every project has a name, a described picture and its repository', () => {
+  const projects = [...read(plain, 'index.html').matchAll(/<article data-project[\s\S]*?<\/article>/g)].map((m) => m[0]);
+  const expected = [
+    ['Portfolio Command Center', 'https://github.com/18honza/Portfolio'],
+    ['Vending machine database', 'https://github.com/18honza/Vending-Machine-Business-Database'],
+    ['Vyvent', 'https://github.com/18honza/vyvent'],
+  ];
+  assert.equal(projects.length, expected.length);
+  projects.forEach((html, i) => {
+    assert.match(html, new RegExp(`<h3[^>]*>${expected[i][0]}</h3>`));
+    assert.ok(html.includes(`href="${expected[i][1]}"`), expected[i][1]);
+    assert.match(html, /<img[^>]*alt="[^"]{40,}"/);
+  });
+});
+
+test('where the rope moves, the pictures of the projects load nothing new but keep their descriptions', () => {
+  const html = read(plain, 'index.html');
+  const sources = [...html.matchAll(/<source[^>]*data-moving[^>]*>/g)].map(([tag]) => tag);
+  assert.equal(sources.length, 3);
+  for (const tag of sources) {
+    const [, file] = tag.match(/srcset="([^"]+)"/);
+    assert.ok(css.includes(file), `${file} is the background the page already has`);
+    // The same condition as in stage.css, where the rope starts to move.
+    const [, media] = tag.match(/media="([^"]+)"/);
+    const short = media.replace(/\s/g, '').replace('min-height:', 'height>=');
+    assert.ok(css.replace(/\s/g, '').includes(`@media${short}`), media);
+  }
+});
+
+test('the skills take three rows, and the way to write or read on follows them', () => {
+  const skills = read(plain, 'index.html').match(/id="skills-title"[\s\S]*?<\/section>/)[0];
+  assert.deepEqual([...skills.matchAll(/<b[^>]*>([^<]+)</g)].map((m) => m[1]), ['SQL', 'Also', 'Languages']);
+  assert.match(skills, /Excel data modelling, Python, market and competitor analysis, AI tooling/);
+  assert.match(skills, /class="button"[^>]*href="mailto:honzajirak18@gmail\.com"[^>]*>Email Jan</);
+  assert.match(skills, /class="link"[^>]*href="\/cv\/Jan-Jirak-CV\.pdf"[^>]*download[^>]*>Download CV</);
+});
+
+test('without scripts the interests, the experience and the contact details are all there', () => {
+  const html = read(plain, 'index.html');
+  const part = (id) => html.match(new RegExp(`<section id="${id}"[\\s\\S]*?(?=<section id="|</main>)`))?.[0] ?? '';
+  const headings = (id, level) =>
+    [...part(id).matchAll(new RegExp(`<h${level}[^>]*>([\\s\\S]*?)</h${level}>`, 'g'))].map((m) => m[1].replace(/<[^>]+>/g, '').trim());
+  assert.deepEqual(headings('about', 3), ['Experience', 'Education', 'Certifications', 'Skills']);
+  assert.deepEqual(headings('outside', 3), ['Mountaineering', 'Motorsport', 'Investing']);
+  assert.match(part('contact'), /\+420 730 811 665/);
+  assert.match(part('contact'), />honzajirak18@gmail\.com</);
+  // Copying needs a script, so the button stays hidden until there is one.
+  assert.match(part('contact'), /<button[^>]*data-copy[^>]*hidden/);
+  assert.match(css, /\[hidden\]\{display:none!important\}/);
+});
+
+test('what a visitor downloads stays small: 2.5 MB for the first screen, 1.5 MB more for the rest', () => {
+  const all = ['.glb', '.js', '.webp', '.woff2'].flatMap((end) => files(plain, end));
+  // Still pictures are only loaded where the rope cannot move, on the 404 page or, for the About rope, on the way down.
+  const still = /(rope|route)-(wide|phone|low|short)|loose/;
+  const later = /boot|helmet|about-/;
+  const size = (list) => list.reduce((sum, file) => sum + readFileSync(join(plain, file)).length, 0);
+  const moving = all.filter((file) => !still.test(file));
+  const first = size(moving.filter((file) => !later.test(file)));
+  const rest = size(moving.filter((file) => later.test(file)));
+  assert.equal(files(plain, '.glb').length, 7);
+  assert.ok(first < 2.5e6, `first screen: ${first} bytes`);
+  assert.ok(rest > 0 && rest < 1.5e6, `the rest: ${rest} bytes`);
+  assert.deepEqual(files(plain, '.wasm'), []);
 });
 
 test('the privacy notice is available in both languages', () => {

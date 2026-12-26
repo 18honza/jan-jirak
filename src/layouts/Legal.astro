@@ -12,10 +12,10 @@ interface Props {
 const { lang = 'en', translations } = Astro.props;
 ---
 
-<Base {...Astro.props}>
+<Base {...Astro.props} ground="on-grey" theme="#E6E8EA">
   <a class="skip" href="#content">Skip to content</a>
-  <div class="strip" lang="en"><Header /></div>
-  <main id="content" class="wrap">
+  <div lang="en"><Header /></div>
+  <main id="content" class="wrap notice">
     <article>
       {
         translations && (
@@ -36,33 +36,28 @@ const { lang = 'en', translations } = Astro.props;
 </Base>
 
 <style is:global>
-  body:has(.strip) {
-    background: var(--glass);
+  .notice {
+    padding-block: clamp(40px, 6vw, 88px) var(--section);
   }
-  .strip {
-    background: var(--body);
-  }
-  .strip ~ main {
-    padding-block: clamp(32px, 6vw, 80px) var(--section);
-  }
-  .strip ~ main article {
+  .notice article {
     max-width: 62ch;
   }
-  .strip ~ main {
+  .notice {
     h1 {
       margin-block: 12px 16px;
-      font: 400 var(--name) / 1.04 var(--display);
-      letter-spacing: -0.01em;
+      font-size: clamp(2.5rem, 1.8rem + 2.8vw, 4rem);
+      line-height: 0.98;
+      letter-spacing: -0.04em;
     }
     h1 + p {
-      color: var(--muted);
+      color: var(--quiet);
       font-size: var(--small);
     }
     h2 {
       margin-block: 48px 12px;
       font-size: var(--entry);
-      font-weight: 600;
       line-height: 1.25;
+      letter-spacing: -0.015em;
     }
     p + p,
     ul {

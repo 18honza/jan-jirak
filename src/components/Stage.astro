@@ -1,0 +1,101 @@
+---
+import { Image } from 'astro:assets';
+import { links, mailto } from '../data/links';
+import { projects } from '../data/projects';
+import grain from '../assets/grain.png';
+import lowStill from '../assets/stills/rope-low.webp';
+import phoneStill from '../assets/stills/rope-phone.webp';
+import shortStill from '../assets/stills/rope-short.webp';
+import wideStill from '../assets/stills/rope-wide.webp';
+import '../styles/stage.css';
+
+/* The objects on the rope, from left to right. */
+const charms = [
+  { id: 'laptop', label: 'Projects', href: '#projects' },
+  { id: 'axe', label: 'Outside work', href: '#outside' },
+  { id: 'head', label: 'About me', href: '#about' },
+  { id: 'phone', label: 'Contact', href: '#contact' },
+  { id: 'clipboard', label: 'Download CV', href: links.cv, download: true },
+];
+
+/* Where stage.css lets the rope move. */
+const moving = '(scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 480px)';
+---
+
+<section class="stage on-charcoal" data-stage aria-label="Introduction and projects">
+  <div class="frame" data-frame>
+    <div class="scene">
+      <h1 class="giant" data-name>Jan Jirák</h1>
+      {/* Only loaded where the rope cannot move, and on slow connections until it can (see stage/start.ts). */}
+      <picture data-still>
+        <source media="(min-aspect-ratio: 17/10)" srcset={lowStill.src} width={lowStill.width} height={lowStill.height} />
+        <source
+          media="(max-width: 699px) and (min-aspect-ratio: 53/100)"
+          srcset={shortStill.src}
+          width={shortStill.width}
+          height={shortStill.height}
+        />
+        <source media="(max-width: 699px)" srcset={phoneStill.src} width={phoneStill.width} height={phoneStill.height} />
+        <img src={wideStill.src} width={wideStill.width} height={wideStill.height} alt="" loading="lazy" />
+      </picture>
+      <ul class="charms">
+        {
+          charms.map(({ id, label, href, download }) => (
+            <li>
+              <a href={href} download={download} data-charm={id} draggable="false">
+                <span>{label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="intro" data-intro>
+      <p>
+        I'm 20, I study applied informatics in Ostrava, and I'm looking for my first full job as a business or data
+        analyst.
+      </p>
+      <div class="actions">
+        <a class="button" href={mailto}>Email Jan</a>
+        <a class="link" href={links.cv} download>Download CV</a>
+      </div>
+    </div>
+    <div class="passage">
+      <h2 class="display">Projects</h2>
+      {
+        projects.map(({ giant }) => (
+          <p class="giant" data-giant aria-hidden="true">
+            {giant}
+          </p>
+        ))
+      }
+      {
+        projects.map(({ name, text, notes, link, image, small, alt }) => (
+          <article data-project>
+            <div class="words">
+              <h3 class="name">{name}</h3>
+              <p>{text}</p>
+              <p class="quiet">{notes.join(' ')}</p>
+              <a class="link" href={link.href}>
+                {link.label}
+              </a>
+            </div>
+            {/* Where the rope moves, the picture hangs on it and this one only carries the description, so it loads
+                nothing but the grain the page already has. */}
+            <picture>
+              <source media={moving} srcset={grain.src} data-moving />
+              <source media="(max-width: 699px)" srcset={small.src} width={small.width} height={small.height} />
+              <Image src={image} alt={alt} loading="lazy" />
+            </picture>
+          </article>
+        ))
+      }
+    </div>
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <span class="mark" id="projects"></span>
+</section>
+
+<script>
+  import '../stage/start';
+</script>

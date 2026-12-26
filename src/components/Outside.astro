@@ -1,107 +1,117 @@
 ---
-const interests = [
-  { title: 'Mountaineering', orange: true },
-  { title: 'Motorsport' },
-  { title: 'Investing', detail: 'equities, options, futures' },
-];
+import ropePhone from '../assets/stills/route-phone.webp';
+import ropeWide from '../assets/stills/route-wide.webp';
+
+const rows = [{ word: 'Mountaineering' }, { word: 'Motorsport' }, { word: 'Investing', text: true }];
 ---
 
-<section class="wrap beside" aria-labelledby="outside-title">
-  <h2 class="title" id="outside-title">Outside work</h2>
-  <div class="shelf" data-shelf>
+<section id="outside" class="on-charcoal" aria-labelledby="outside-title">
+  <h2 class="name wrap" id="outside-title">Outside work</h2>
+  <div class="rows">
     <ul>
       {
-        interests.map(({ title, detail, orange }) => (
-          <li class:list={{ orange }} data-title={title} data-detail={detail}>
-            <div class="label">
-              <h3>{title}</h3>
-              {detail && <p>{detail}</p>}
-            </div>
+        rows.map(({ word, text }) => (
+          <li data-row>
+            <h3 data-word>{word}</h3>
+            {text && (
+              <p>
+                Equities, options and futures. <a href="#projects">Portfolio Command Center</a> is my dashboard for it.
+              </p>
+            )}
           </li>
         ))
       }
     </ul>
-    <canvas aria-hidden="true"></canvas>
+    {/* Only shown, and only loaded, where the rope cannot move. It reaches down into the contact part. */}
+    <picture>
+      <source
+        media="(max-width: 699px)"
+        srcset={ropePhone.src}
+        width={ropePhone.width}
+        height={ropePhone.height}
+      />
+      <img src={ropeWide.src} width={ropeWide.width} height={ropeWide.height} alt="" loading="lazy" />
+    </picture>
   </div>
 </section>
 
-<script>
-  import '../scripts/shelf';
-</script>
-
 <style>
   section {
-    padding-bottom: var(--section);
+    padding-top: var(--section);
   }
-  .title {
-    margin-bottom: 56px;
-  }
-  .shelf {
-    position: relative;
-    isolation: isolate;
-  }
-  ul {
-    display: grid;
-    gap: 40px 20px;
-  }
+  /* The heights are shares of the width, as in stage/route-plan.ts, so words, rope and picture keep their places. */
+  .rows,
   li {
     position: relative;
-    display: grid;
-    place-items: center;
-    aspect-ratio: 800 / 266;
-    background: url('../assets/cans/blank-silver.webp') center / 100% 100% no-repeat;
-    text-align: center;
   }
-  li.orange {
-    background-image: url('../assets/cans/blank-orange.webp');
+  li {
+    height: 98vw;
   }
-  /* Where the can touches the ground. The canvas lies above it. */
-  li::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: auto 1% -14%;
-    height: 27%;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, rgb(27 31 75 / 0.65), rgb(27 31 75 / 0.32) 60%, transparent);
+  li:nth-child(2) {
+    height: 104vw;
   }
-  .label {
-    padding-right: 4%;
+  li:nth-child(3) {
+    height: 88vw;
   }
   h3 {
-    font: 400 clamp(1.5rem, 8.4vw, 2.75rem) / 1 var(--display);
-  }
-  .label p {
-    margin-top: 4px;
-    font-size: var(--small);
-    font-weight: 500;
-  }
-  /* The canvas is larger than the list, so a turned can is never cut off. */
-  canvas {
     position: absolute;
-    inset: -40px -20px;
-    width: calc(100% + 40px);
-    height: calc(100% + 80px);
+    top: 27vw;
+    left: calc(var(--side) - 0.045em);
+    font-size: 12.6vw;
+    line-height: 0.86;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+  }
+  li:nth-child(2) h3 {
+    top: 27vw;
+    right: calc(var(--side) - 0.02em);
+    left: auto;
+    font-size: 17vw;
+  }
+  li:nth-child(3) h3 {
+    top: 11vw;
+    font-size: 20vw;
+  }
+  li p {
+    position: absolute;
+    top: 61vw;
+    left: var(--side);
+    max-width: min(14.5em, 66vw);
+  }
+  picture {
+    position: absolute;
+    inset: 0 0 auto;
     pointer-events: none;
-    visibility: hidden;
   }
-  .is-3d canvas {
-    visibility: visible;
+  img {
+    width: 100%;
+    height: auto;
   }
-  /* The labels are painted on the 3D cans; the text stays for screen readers and search. */
-  .is-3d li {
-    background: none;
-  }
-  .is-3d .label {
-    opacity: 0;
-  }
-
-  @media (min-width: 900px) {
-    ul {
-      grid-template-columns: repeat(3, 1fr);
+  @media (min-width: 700px) {
+    li {
+      height: 44vw;
+    }
+    li:nth-child(2) {
+      height: 48.5vw;
+    }
+    li:nth-child(3) {
+      height: 40vw;
     }
     h3 {
-      font-size: clamp(1.5rem, 2.6vw, 2.375rem);
+      top: 14.6vw;
+      font-size: 12.9vw;
+    }
+    li:nth-child(2) h3 {
+      top: 14.6vw;
+      font-size: 16.6vw;
+    }
+    li:nth-child(3) h3 {
+      top: 6vw;
+      font-size: 19vw;
+    }
+    li p {
+      top: 32vw;
+      max-width: 26em;
     }
   }
 </style>

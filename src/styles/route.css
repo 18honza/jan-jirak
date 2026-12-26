@@ -1,0 +1,60 @@
+/* The part of the page the second rope runs through: "Outside work" and "Contact". */
+.route {
+  position: relative;
+  overflow: clip;
+}
+.route canvas,
+.route .handles {
+  display: none;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 480px) {
+  html:not(.still) .route:not(.still) {
+    picture {
+      display: none;
+    }
+    canvas {
+      display: block;
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: 100%;
+      pointer-events: none;
+      visibility: hidden;
+    }
+    &[data-ready] canvas {
+      visibility: visible;
+    }
+    &[data-ready] .handles {
+      display: block;
+    }
+    [data-word] {
+      will-change: transform;
+    }
+    [data-thing] {
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: 22vw;
+      height: 29vw;
+      cursor: grab;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    [data-thing='phone'] {
+      width: 12vw;
+      height: 28vw;
+    }
+    &[data-grabbing] [data-thing] {
+      cursor: grabbing;
+    }
+    @media (max-width: 699px) {
+      [data-thing] {
+        width: 44vw;
+        height: 56vw;
+      }
+      [data-thing='phone'] {
+        width: 25vw;
+        height: 58vw;
+      }
+    }
+  }
+}

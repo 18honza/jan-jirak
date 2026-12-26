@@ -1,13 +1,13 @@
 ---
 import Background from '../components/Background.astro';
-import Channel from '../components/Channel.astro';
 import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import Machine from '../components/Machine.astro';
 import Outside from '../components/Outside.astro';
-import Projects from '../components/Projects.astro';
+import Stage from '../components/Stage.astro';
+import { tel } from '../data/links';
 import Base from '../layouts/Base.astro';
+import '../styles/route.css';
 ---
 
 <Base
@@ -17,20 +17,19 @@ import Base from '../layouts/Base.astro';
   <a class="skip" href="#content">Skip to content</a>
   <Header home />
   <main id="content">
-    <Machine />
-    <div class="run" data-run>
-      <Projects />
-      <Background />
+    <Stage />
+    <Background />
+    <div class="route" data-route>
       <Outside />
       <Contact />
-      <Channel />
+      <canvas aria-hidden="true"></canvas>
+      {/* Lets a mouse or finger swing the things. The number is also a link in the text. */}
+      <div class="handles" aria-hidden="true">
+        <div data-thing="boot"></div>
+        <div data-thing="helmet"></div>
+        <a data-thing="phone" href={tel} tabindex="-1" draggable="false"></a>
+      </div>
     </div>
   </main>
   <Footer />
 </Base>
-
-<style>
-  .run {
-    position: relative;
-  }
-</style>

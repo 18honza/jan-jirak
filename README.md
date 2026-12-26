@@ -1,4 +1,4 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+<img src="public/favicon.svg" width="64" height="64" alt="">
 
 # Jan Jirák, personal site
 
@@ -10,7 +10,7 @@ A static site built with Astro and three.js, hosted on Cloudflare Workers.
 | `npm run dev` | Opens an editable version at http://localhost:4321 |
 | `npm run build` | Builds the finished site into `dist/` |
 | `npm run check` | Checks the code for type errors |
-| `npm test` | Tests the built site, so run the build first |
+| `npm test` | Builds the site into a temporary folder and tests it, together with the rope |
 
 ## Publish on Cloudflare
 
@@ -36,9 +36,13 @@ The privacy notice adds its statistics section by itself when the token is set. 
 | What | Where |
 |---|---|
 | Text on the page | `src/components/` |
+| Projects | `src/data/projects.ts` |
 | Links, email, phone | `src/data/links.ts` |
 | Privacy and legal texts | `src/legal/`, with the date in `src/site.config.ts` |
 | Colours, type, spacing | `src/styles/global.css`, explained in `DESIGN.md` |
 | CV | Edit `cv/cv.html`, then run `node cv/build.cjs` |
+| Where things hang on the rope | First screen and projects: `src/stage/layout.ts`. Outside work and contact: `src/stage/route-plan.ts` |
+| Still pictures of the rope | Run `node art/stills.cjs <address of the built site>` after moving anything on it |
+| Pictures and 3D models | `art/`; each script says at the top how to run it |
 
-The CV script uses the Playwright copy installed with the Claude skills on Jan's computer.
+The CV and `art/` scripts use the Playwright copy installed with the Claude skills on Jan's computer.

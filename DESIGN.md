@@ -1,113 +1,139 @@
 ---
 name: Jan Jirák
-description: A vending machine whose stacked cans are a bar chart.
+description: A climbing rope whose hanging objects are the menu, and which pulls the projects into view.
 colors:
-  can-green: "#7ed348"
-  ink: "#1b1f4b"
-  recess: "#2f3568"
-  glass: "#f1f6ff"
-  white: "#ffffff"
-  gorilla-orange: "#ff8a00"
-  muted: "#4a4f7d"
-  muted-on-ink: "#b9c0e6"
+  charcoal: "#1c1c1d"
+  raised-charcoal: "#29292b"
+  light-grey: "#e6e8ea"
+  text-on-charcoal: "#ecedee"
+  muted-on-charcoal: "#a6a8ac"
+  text-on-light: "#1c1c1d"
+  muted-on-light: "#54575c"
+  rope-red: "#e5371f"
+  pool-of-light: "#313134"
+  selected-text: "#ffffff"
 typography:
-  title:
-    fontFamily: "Tilt Warp, Arial Rounded MT Bold, sans-serif"
-    fontSize: "clamp(3rem, 1.75rem + 5.1vw, 5.5rem)"
-    fontWeight: 400
-    lineHeight: 1
-    letterSpacing: "-0.02em"
-  name:
-    fontFamily: "Tilt Warp, Arial Rounded MT Bold, sans-serif"
-    fontSize: "clamp(2rem, 1.6rem + 1.6vw, 3rem)"
-    fontWeight: 400
-    lineHeight: 1.04
-    letterSpacing: "-0.01em"
-  entry:
-    fontFamily: "Golos Text Variable, system-ui, sans-serif"
-    fontSize: "clamp(1.3125rem, 1.24rem + 0.3vw, 1.5rem)"
+  giant:
+    fontFamily: "Host Grotesk Variable, Helvetica Neue, Arial, sans-serif"
+    fontSize: "min(27vw, 45svh)"
     fontWeight: 600
-    lineHeight: 1.25
+    lineHeight: 0.86
+    letterSpacing: "-0.045em"
+  display:
+    fontFamily: "Host Grotesk Variable, Helvetica Neue, Arial, sans-serif"
+    fontSize: "clamp(3rem, 1.4rem + 6.6vw, 7.5rem)"
+    fontWeight: 600
+    lineHeight: 0.92
+    letterSpacing: "-0.045em"
+  name:
+    fontFamily: "Host Grotesk Variable, Helvetica Neue, Arial, sans-serif"
+    fontSize: "clamp(1.75rem, 1.45rem + 1.3vw, 2.75rem)"
+    fontWeight: 600
+    lineHeight: 1.04
+    letterSpacing: "-0.03em"
   body:
-    fontFamily: "Golos Text Variable, system-ui, sans-serif"
+    fontFamily: "Host Grotesk Variable, Helvetica Neue, Arial, sans-serif"
     fontSize: "1.1875rem"
     fontWeight: 400
     lineHeight: 1.45
+  page-title:
+    fontFamily: "Host Grotesk Variable, Helvetica Neue, Arial, sans-serif"
+    fontSize: "clamp(2.5rem, 1.8rem + 2.8vw, 4rem)"
+    fontWeight: 600
+  name-short-phone:
+    fontFamily: "Host Grotesk Variable, Helvetica Neue, Arial, sans-serif"
+    fontSize: "1.375rem"
+    fontWeight: 600
+  body-phone:
+    fontFamily: "Host Grotesk Variable, Helvetica Neue, Arial, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 400
+  menu:
+    fontFamily: "Host Grotesk Variable, Helvetica Neue, Arial, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 500
+  label:
+    fontFamily: "Host Grotesk Variable, Helvetica Neue, Arial, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 500
+  menu-tiny-phone:
+    fontFamily: "Host Grotesk Variable, Helvetica Neue, Arial, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 500
+  label-phone:
+    fontFamily: "Host Grotesk Variable, Helvetica Neue, Arial, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 500
 rounded:
-  plate: "8px"
-  control: "12px"
-  panel: "22px"
+  control: "3px"
 spacing:
-  side: "32px"
-  section: "144px"
+  side: "40px"
+  section: "168px"
   side-phone: "20px"
-  section-phone: "96px"
+  section-phone: "104px"
 components:
   button:
-    textColor: "{colors.ink}"
+    backgroundColor: "{colors.text-on-charcoal}"
+    textColor: "{colors.charcoal}"
     rounded: "{rounded.control}"
-    padding: "8px 22px"
-    height: "48px"
-  button-primary:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.white}"
-    rounded: "{rounded.control}"
-    padding: "8px 22px"
-    height: "48px"
-  button-primary-hover:
-    backgroundColor: "{colors.recess}"
-  date-plate:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.white}"
-    rounded: "{rounded.plate}"
+    padding: "10px 24px"
+    height: "50px"
 ---
 
 ## Overview
 
-The site is one vending machine. Its stacked cans are a working bar chart, and one press of a key changes the answer from "Gorilla sells best" to "Gorilla sells worst per school". It shows an analyst at work before the visitor reads a word about him.
+Jan climbs mountains, so one red climbing rope runs through the site. On the first screen five real objects hang from it on carabiners and are the menu. Scrolling pulls the rope sideways: the objects leave on the left and the projects arrive on the right as large prints. It comes back as a picture beside "About me", and moves again through "Outside work" and "Contact".
 
-Playful in objects, plain in words. Cans, tickets, plates and the tray come from the machine; sentences stay short and factual.
-
-**The Working Joke Rule.** Every playful object does a job: a can is 1,000 CZK, a key changes the question, the tray holds the contact details. If it only decorates, leave it out.
+**The Hanging Things Rule.** Every object leads somewhere or shows something: the laptop opens the projects, the clipboard is the CV, the boot stands for mountaineering. If it only decorates, leave it out.
 
 ## Colors
 
-Flat blocks with hard edges between them. Green is the machine's painted body and the main ground. Ink is its cabinet, the text colour and the contact section. Glass is the lit interior and the ground for projects.
+Two grounds: charcoal for the rope and the big moments, light grey for long reading.
 
-**The One Orange Rule.** Orange belongs to Gorilla and the can that rolls out. It is never a general accent or link colour. Drink colours appear only on their own cans.
-
-Muted text uses `muted` on glass, `recess` on green and `muted-on-ink` on ink. Do not swap them: contrast depends on the ground.
+**The Rope Red Rule.** Red belongs to the rope, the focus ring, selected text and one small detail per screen. It is never the colour of text, links or buttons.
 
 ## Typography
 
-Tilt Warp is the lettering on the machine: headings, project names, key figures and dates. Golos Text does everything that is read as a sentence. SQL uses the visitor's own monospace font. Body text drops to 1.0625rem on phones.
+Host Grotesk does everything. Giant words stand behind the objects and are cut by them. Sentences are never covered by an object. No capitals-only labels, no monospace, no section numbers.
 
 ## Layout
 
-Sections are separated by a change of ground colour, not by lines or cards. From 1200px wide a channel (112px) runs down the right side for the rolling can. It appears only with scripts on and reduced motion off.
+The first screen and the three projects share one pinned window, 435svh of scrolling in all. The words and links are ordinary HTML on top of the drawing.
 
-On phones the machine comes right after the two contact buttons, and the schema and dashboard tabs are folded.
+The giant name keeps at least 12px from the heading under it: it shrinks in windows under 860px high and is left out on phones under 660px high and in small, narrow windows. The numbers stand in `src/styles/stage.css`.
+
+Below 700px wide, or in an upright window, the rope makes two swags and each print stands above its text. In windows lower than 480px, with reduced motion, without scripts or without WebGL, nothing is pinned: a picture of the rope takes its place and the projects follow as a normal list. There are four such pictures, for wide, low, phone and short phone windows, so the sentence and its actions stay on the first screen.
+
+"About me" is light grey and still: a statement in display size, then rows with a date or name on the left and the facts on the right, divided by thin lines. From 1100px the rope runs down the right margin; below that it crosses the page once under the statement.
+
+"Outside work" is one route down the page: a boot, then a helmet, each on its own rope with its giant word behind it, then a rope over bolts that rises and falls like a price chart in front of "Investing". Its loose end drops into "Contact", with the phone tied on by a figure-eight knot. All sizes there are shares of the window's width, so words, rope and the still pictures keep their places. The canvas scrolls with the page; nothing is pinned.
+
+The privacy and legal pages are one 62ch column on light grey, without a rope.
 
 ## Elevation & Depth
 
-Depth belongs to the machine: its cabinet side, the lit interior, cans and the tray's inner shadow. Text, buttons and sections are flat.
+Depth comes from light: one warm key light from the upper left, a studio reflection and real shadows on the ground behind the rope. They are lighter (0.28 instead of 0.5) in upright windows, where the words lie right under the things, lighter still (0.12) under the projects there, and 0.28 in "Outside work". Interface parts have no shadows.
 
 ## Shapes
 
-Moulded plastic corners: small on plates (8px), medium on controls (12px), large on panels (22px). The Vyvent image has punched notches and a torn stub because the product sells tickets.
+Square cuts. Prints have sharp corners, controls 3px. No pills, cards or glass.
 
 ## Components
 
-- **Machine keys:** "In total" and "Per school" switch the chart. The pressed key looks pushed in, and the verdict beside the machine changes with it.
-- **Cans:** real 3D where the browser can draw it, with a CSS cabinet as the stand-in.
-- **Date plates:** ink labels like the price labels on a machine shelf.
-- **Fold:** a full-width outlined control that opens long detail on phones.
-- **Buttons:** outlined by default, ink-filled for the main action, white outline on ink.
+- **Charm:** a 3D object with a real link over it and a visible name beside its cord. It swings, can be dragged, and opens its target on a click. Jan's head turns to its side with sunglasses on hover and focus.
+- **Print:** a project picture on a white-edged sheet held by two carabiners, with the project's giant name behind it. Prints narrower than 500px use a version with one large panel, whose smallest words are at least 11px on screen.
+- **Actions:** "Email Jan" and "Download CV", on the first screen and again after Skills.
+- **Button:** one solid light button per screen. Everything else is underlined text.
+
+## Motion
+
+On the way down, boot, helmet and phone turn a little with the scroll and towards the mouse, the giant words drift sideways, and a fast scroll sets things swinging. When nothing moves, nothing is drawn.
+
+The rope drops in once, within 1.6 seconds, and only when the page opens at the top. On a slow connection, if the code takes longer than 0.7 seconds, the still picture comes first and fades into the moving rope without the drop. After that things move only because the page or the pointer moves them. Giant words slide through the window in full and fade only near its edge, so the screen is never empty between two projects. A pressed object shrinks to 0.97 and grows back when let go. Keyboard focus jumps to a project at once.
 
 ## Do's and Don'ts
 
-- Do label sample data wherever its numbers appear.
-- Do keep the portrait splitting the name in the first screen, and the sunglasses off in the tray.
+- Do say "sample", "mock" and "AI-assisted" next to the project they describe.
 - Don't show real holdings, returns or losses from the dashboard.
-- Don't put text in green on glass or white: it is too faint to read.
+- Don't capture vertical scrolling: a finger on an object still scrolls the page.
 - Don't use inline scripts or styles: the security policy in `public/_headers` blocks them.

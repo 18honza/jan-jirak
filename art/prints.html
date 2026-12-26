@@ -1,0 +1,394 @@
+<!doctype html>
+<meta charset="utf-8" />
+<!-- The flat artwork that hangs on the rope. `node art/prints.cjs` photographs each figure into src/assets. -->
+<style>
+  @font-face {
+    font-family: Host;
+    font-weight: 300 800;
+    src: url('../node_modules/@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2');
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+  }
+  body {
+    background: #888;
+    font-family: Host;
+    color: #1c1c1d;
+  }
+  figure {
+    position: relative;
+    width: 1600px;
+    height: 1100px;
+    margin-bottom: 40px;
+    padding: 34px;
+    background: #f6f6f4;
+    overflow: hidden;
+  }
+  .crop {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #0b0e14;
+  }
+  .crop img {
+    display: block;
+  }
+  #portfolio .crop {
+    background: #07090b;
+  }
+  #portfolio img {
+    width: 100%;
+    margin-top: 24px;
+  }
+  #vyvent {
+    background: #f4f3ee;
+    padding: 0;
+  }
+  #vyvent img {
+    width: 100%;
+  }
+
+  #vending {
+    display: grid;
+    grid-template-columns: 1fr 590px;
+    padding: 0;
+  }
+  .model {
+    position: relative;
+    padding: 60px 0 0 62px;
+  }
+  h1 {
+    font-size: 60px;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+  .tables {
+    position: absolute;
+    left: 62px;
+    top: 196px;
+    width: 890px;
+    height: 860px;
+  }
+  .tables svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: #1c1c1d;
+    stroke-width: 3;
+  }
+  .table {
+    position: absolute;
+    width: 240px;
+    background: #fff;
+    border: 3px solid #1c1c1d;
+  }
+  .table b {
+    display: block;
+    padding: 9px 16px 11px;
+    background: #1c1c1d;
+    color: #fff;
+    font-size: 29px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .table span {
+    display: block;
+    padding: 6px 16px 7px;
+    font-size: 24px;
+    line-height: 1.2;
+  }
+  .table span + span {
+    border-top: 1.5px solid #cfd2d5;
+  }
+  .result {
+    display: flex;
+    flex-direction: column;
+    padding: 60px 48px 44px;
+    background: #1c1c1d;
+    color: #ecedee;
+  }
+  .result h1 {
+    font-size: 46px;
+    line-height: 1.06;
+  }
+  .bars {
+    display: grid;
+    gap: 21px;
+    margin-top: auto;
+  }
+  .bars div {
+    font-size: 30px;
+    font-weight: 500;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    row-gap: 8px;
+    line-height: 1.1;
+  }
+  .bars i {
+    grid-column: 1 / 3;
+    justify-self: start;
+    height: 34px;
+    background: #ecedee;
+  }
+  .bars .low i {
+    background: #e5371f;
+  }
+  .result p {
+    margin-top: 34px;
+    color: #a6a8ac;
+    font-size: 26px;
+  }
+
+  /* One panel each, for prints about 200 to 500 pixels wide: no label is smaller than 90 here, 11 on the screen. */
+  #portfolio-phone,
+  #vending-phone {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 58px 62px 62px;
+    font-size: 92px;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  #portfolio-phone h1,
+  #vending-phone h1 {
+    font-size: 112px;
+    letter-spacing: -0.04em;
+  }
+  #portfolio-phone {
+    background: #0b0d10;
+    color: #ecedee;
+  }
+  .matrix {
+    display: grid;
+    grid-template-columns: 330px repeat(3, 1fr);
+    grid-template-rows: 110px repeat(3, 198px);
+    gap: 8px;
+    align-items: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .matrix b {
+    font-weight: 500;
+  }
+  .matrix b:nth-child(-n + 4) {
+    text-align: center;
+  }
+  .matrix i {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    font-size: 108px;
+    font-style: normal;
+    font-weight: 600;
+  }
+  #vending-phone {
+    background: #1c1c1d;
+    color: #ecedee;
+  }
+  #vending-phone .bars {
+    gap: 26px;
+    margin: 0;
+  }
+  #vending-phone .bars div {
+    grid-template-columns: 330px 1fr;
+    align-items: center;
+    font-size: 96px;
+    line-height: 1;
+  }
+  #vending-phone .bars i {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    height: 114px;
+    padding-right: 28px;
+    color: #1c1c1d;
+    font-style: normal;
+    font-weight: 600;
+  }
+  #vending-phone .bars .low i {
+    color: #fff;
+  }
+  /* One event card of the same page, enlarged, with less of its picture. */
+  #vyvent-phone {
+    padding: 0;
+    background: #fff;
+  }
+  .piece {
+    position: absolute;
+    left: 0;
+    width: 1600px;
+    overflow: hidden;
+  }
+  .piece img {
+    position: absolute;
+  }
+
+  /* The laptop's screen, 16:10. */
+  #screen {
+    width: 1024px;
+    height: 664px;
+    padding: 0;
+    background: #0b0e14;
+  }
+  #screen img {
+    width: 1040px;
+    margin: 0 0 0 -8px;
+  }
+  /* The display of the flip phone. */
+  #display {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 512px;
+    height: 440px;
+    padding: 34px 38px 26px;
+    background: linear-gradient(160deg, #b7d3e6, #86acc9);
+    color: #13263a;
+    font-size: 40px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+  #display b {
+    display: block;
+    margin-bottom: 14px;
+    font-size: 86px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+  }
+  #display span {
+    font-size: 47px;
+    white-space: nowrap;
+  }
+  #display i {
+    font-style: normal;
+  }
+  #display footer {
+    display: flex;
+    justify-content: space-between;
+    margin: 0 -38px -26px;
+    padding: 16px 38px 20px;
+    background: #13263a;
+    color: #b7d3e6;
+  }
+  #sheet {
+    width: 640px;
+    height: 905px;
+    padding: 0;
+    background: #fff;
+  }
+  #sheet img {
+    width: 640px;
+    height: 905px;
+  }
+</style>
+
+<figure id="portfolio">
+  <div class="crop"><img src="source/portfolio-risk.png" /></div>
+</figure>
+<figure id="vyvent"><img src="source/vyvent-events.png" /></figure>
+<figure id="vyvent-phone">
+  <div class="piece" style="left: 69px; width: 1462px; top: 60px; height: 184px"><img style="width: 5160px; left: -3466px; top: -1585px" src="source/vyvent-events.png" /></div>
+  <div class="piece" style="left: 69px; width: 1462px; top: 244px; height: 790px"><img style="width: 5160px; left: -3466px; top: -2399px" src="source/vyvent-events.png" /></div>
+</figure>
+<figure id="portfolio-phone">
+  <h1>How three holdings<br />move together</h1>
+  <div class="matrix"></div>
+</figure>
+<figure id="vending-phone">
+  <h1>CZK per school, sample data</h1>
+  <div class="bars"></div>
+</figure>
+<figure id="vending">
+  <div class="model">
+    <h1>Six tables behind one<br />question: what sells?</h1>
+    <div class="tables"><svg></svg></div>
+  </div>
+  <div class="result">
+    <h1>Gorilla sells the most in total, and the least per school</h1>
+    <div class="bars"></div>
+    <p>CZK per school. Sample data, one school year.</p>
+  </div>
+</figure>
+<figure id="screen"><img src="source/portfolio-risk.png" /></figure>
+<figure id="display">
+  <div>Dial</div>
+  <div><b>Jan Jirák</b><span>+420 730 811 665</span></div>
+  <footer><i>Call</i><i>Back</i></footer>
+</figure>
+<figure id="sheet"><img src="cv" /></figure>
+
+<script>
+  // Positions of the six tables, and the revenue per school from the sample data.
+  const tables = {
+    Locations: [0, 20, 'id name city type install_date'],
+    Suppliers: [0, 560, 'id name contact'],
+    Machines: [325, 0, 'id location_id capacity install_date status'],
+    Products: [325, 420, 'id name brand category unit_size supplier_id'],
+    Sales: [650, 40, 'id machine_id product_id date quantity_sold unit_price'],
+    Restocks: [650, 480, 'id machine_id product_id date quantity unit_cost'],
+  };
+  const box = document.querySelector('.tables');
+  for (const [name, [x, y, fields]] of Object.entries(tables)) {
+    const el = document.createElement('div');
+    el.className = 'table';
+    el.id = name;
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    el.innerHTML = `<b>${name}</b>` + fields.split(' ').map((f) => `<span id="${name}.${f}">${f}</span>`).join('');
+    box.append(el);
+  }
+  const at = (id, side) => {
+    const o = box.getBoundingClientRect();
+    const r = document.getElementById(id).getBoundingClientRect();
+    return [(side ? r.right : r.left) - o.left, r.top + r.height / 2 - o.top];
+  };
+  document.fonts.ready.then(() => {
+    let d = '';
+    for (const [from, to, shift] of [
+      ['Locations', 'Machines.location_id', 0],
+      ['Suppliers', 'Products.supplier_id', 0],
+      ['Machines', 'Sales.machine_id', 10],
+      ['Products', 'Sales.product_id', -10],
+      ['Machines', 'Restocks.machine_id', 22],
+      ['Products', 'Restocks.product_id', -22],
+    ]) {
+      const [x1, y1] = at(`${from}.id`, true);
+      const [x2, y2] = at(to, false);
+      const m = (x1 + x2) / 2 + shift;
+      d += `M${x1} ${y1}H${m}V${y2}H${x2}`;
+    }
+    document.querySelector('svg').innerHTML = `<path d="${d}"/>`;
+  });
+  const bars = [
+    ['Reign', 9135],
+    ['Ghost', 9103],
+    ['Prime', 8690],
+    ['Celsius', 8150],
+    ['Nocco', 6768],
+    ['Gorilla', 6272],
+  ];
+  document.querySelector('#vending .bars').innerHTML = bars
+    .map(([n, v]) => `<div class="${n === 'Gorilla' ? 'low' : ''}">${n}<span>${v.toLocaleString('en')}</span><i style="width:${(v / 9135) * 100}%"></i></div>`)
+    .join('');
+  document.querySelector('#vending-phone .bars').innerHTML = bars
+    .map(([n, v]) => `<div class="${n === 'Gorilla' ? 'low' : ''}">${n}<i style="width:${(v / 9135) * 100}%">${v.toLocaleString('en')}</i></div>`)
+    .join('');
+  // The correlation matrix of source/portfolio-risk.png, in its colours.
+  const names = ['MU', 'SAP.DE', 'VUSA.L'];
+  const matrix = [
+    [1, -0.21, 0.36],
+    [-0.21, 1, 0.23],
+    [0.36, 0.23, 1],
+  ];
+  const shade = (v) => (v === 1 ? '#e06c75' : v < 0 ? '#222c3d' : v > 0.3 ? '#5a3338' : '#43292d');
+  document.querySelector('.matrix').innerHTML =
+    '<b></b>' + names.map((n) => `<b>${n}</b>`).join('') +
+    matrix.map((row, i) => `<b>${names[i]}</b>` + row.map((v) => `<i style="background:${shade(v)}${v === 1 ? ';color:#0b0d10' : ''}">${v.toFixed(2)}</i>`).join('')).join('');
+</script>

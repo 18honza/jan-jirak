@@ -1,0 +1,514 @@
+/*
+  The rope stage. The base rules are the still version: no script, no WebGL, or reduced motion. The second half pins
+  the stage to the window; stage/index.ts then moves everything in it.
+*/
+:root {
+  --stage: 435svh; /* one window, plus SCREENS in stage/layout.ts */
+}
+.stage {
+  position: relative;
+}
+.frame {
+  position: relative;
+  background:
+    url('../assets/grain.png'),
+    radial-gradient(70% 62vw at 50% 12vw, #313134, transparent 72%),
+    var(--charcoal);
+}
+.giant {
+  max-width: none;
+  font-size: var(--giant);
+  font-weight: 600;
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+.scene {
+  --ratio: 1440 / 752;
+  position: relative;
+  aspect-ratio: var(--ratio);
+}
+.scene .giant {
+  position: absolute;
+  left: calc(var(--side) - 0.045em);
+  bottom: 0;
+  font-size: 27vw;
+}
+.scene picture {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+.scene img {
+  width: 100%;
+  height: auto;
+}
+.charms a {
+  position: absolute;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+}
+/* The name of each thing stands beside the cord it hangs on. */
+.charms span {
+  position: absolute;
+  left: calc(50% + 1.8vw);
+  bottom: calc(100% + 0.7vw);
+  white-space: nowrap;
+}
+[data-charm='laptop'] span {
+  bottom: calc(100% + 2.4vw);
+}
+/* Where the things hang in the still picture, as printed by art/stills.cjs. */
+[data-charm='laptop'] {
+  inset: 38.2% auto auto 4.2%;
+  width: 16.4%;
+  height: 27.4%;
+}
+[data-charm='axe'] {
+  inset: 39.9% auto auto 27.6%;
+  width: 8.1%;
+  height: 38.8%;
+}
+[data-charm='head'] {
+  inset: 40.3% auto auto 42%;
+  width: 16.4%;
+  height: 35.9%;
+}
+[data-charm='phone'] {
+  inset: 45.6% auto auto 65.1%;
+  width: 6.4%;
+  height: 28.5%;
+}
+[data-charm='clipboard'] {
+  inset: 35.1% auto auto 81%;
+  width: 11.1%;
+  height: 30.1%;
+}
+/* The picture is too small here for these names beside their neighbours in one line. */
+@media (max-width: 1099px) {
+  .scene [data-charm='clipboard'] span {
+    width: min-content;
+    white-space: normal;
+  }
+}
+@media (max-width: 699px) {
+  .scene {
+    --ratio: 390 / 632;
+  }
+  .charms a {
+    font-size: 0.8125rem;
+    line-height: 1.1;
+  }
+  .charms span {
+    left: calc(50% + 18px);
+    bottom: calc(100% + 6px);
+  }
+  [data-charm='laptop'] {
+    inset: 26.9% auto auto 3%;
+    width: 41.3%;
+    height: 22.2%;
+  }
+  [data-charm='laptop'] span {
+    bottom: calc(100% + 18px);
+  }
+  [data-charm='axe'] {
+    inset: 26% auto auto 46.2%;
+    width: 20.3%;
+    height: 31.5%;
+  }
+  [data-charm='head'] {
+    inset: 62.8% auto auto 13.1%;
+    width: 41.3%;
+    height: 29.1%;
+  }
+  [data-charm='phone'] {
+    inset: 25.8% auto auto 75.3%;
+    width: 16.1%;
+    height: 23.1%;
+  }
+  [data-charm='phone'] span {
+    left: calc(50% + 9px);
+    bottom: calc(100% + 1px);
+  }
+  [data-charm='clipboard'] {
+    inset: 64.4% auto auto 61.7%;
+    width: 28%;
+    height: 24.4%;
+  }
+  [data-charm='axe'] span {
+    width: min-content;
+    white-space: normal;
+  }
+}
+@media (max-width: 389px) {
+  .charms a {
+    font-size: 0.75rem;
+  }
+  [data-charm='phone'] span {
+    left: calc(50% + 5px);
+  }
+  .scene [data-charm='clipboard'] span {
+    left: calc(50% + 12px);
+  }
+}
+@media (max-width: 339px) {
+  .scene [data-charm='phone'] span {
+    inset: calc(100% + 4px) 0 auto auto;
+  }
+}
+@media (max-width: 699px) and (min-aspect-ratio: 53/100) {
+  .scene {
+    --ratio: 390 / 452;
+  }
+  [data-charm='laptop'] {
+    inset: 28.5% auto auto 10.2%;
+    width: 27.1%;
+    height: 20.4%;
+  }
+  [data-charm='axe'] {
+    inset: 28.1% auto auto 49.7%;
+    width: 13.3%;
+    height: 28.9%;
+  }
+  [data-charm='head'] {
+    inset: 61.9% auto auto 20.1%;
+    width: 27.1%;
+    height: 26.8%;
+  }
+  [data-charm='phone'] {
+    inset: 27.1% auto auto 77.5%;
+    width: 11.3%;
+    height: 21.2%;
+  }
+  [data-charm='clipboard'] {
+    inset: 63.1% auto auto 66%;
+    width: 18.4%;
+    height: 22.4%;
+  }
+}
+/* Low windows, down to a phone on its side: a flatter picture, so the sentence under it stays in the window. */
+@media (min-aspect-ratio: 17/10) {
+  .scene {
+    --ratio: 1440 / 496;
+  }
+  .scene .giant {
+    font-size: 20.1vw;
+  }
+  [data-charm='laptop'] {
+    inset: 34.4% auto auto 7.5%;
+    width: 10.1%;
+    height: 25.7%;
+  }
+  [data-charm='axe'] {
+    inset: 39.5% auto auto 29%;
+    width: 5%;
+    height: 36.4%;
+  }
+  [data-charm='head'] {
+    inset: 41.1% auto auto 44.9%;
+    width: 10.1%;
+    height: 33.7%;
+  }
+  [data-charm='phone'] {
+    inset: 44.7% auto auto 66.5%;
+    width: 4%;
+    height: 26.7%;
+  }
+  [data-charm='clipboard'] {
+    inset: 31.6% auto auto 83%;
+    width: 6.9%;
+    height: 28.2%;
+  }
+  @media (max-height: 479px) {
+    .scene [data-charm='clipboard'] span {
+      left: auto;
+      right: calc(50% + 1.8vw);
+      width: auto;
+      white-space: nowrap;
+    }
+  }
+}
+.intro {
+  display: grid;
+  gap: 20px 48px;
+  padding: 24px var(--side) 32px;
+}
+.intro p {
+  max-width: 46ch;
+  line-height: 1.4;
+}
+.mark {
+  position: absolute;
+  top: 0;
+}
+
+.passage {
+  display: grid;
+  gap: 96px;
+  padding: 88px var(--side) var(--section);
+}
+.passage > .giant {
+  display: none;
+}
+.passage article {
+  display: grid;
+  gap: 28px;
+}
+.passage img {
+  width: 100%;
+  height: auto;
+}
+.words {
+  max-width: 30em;
+}
+.words p {
+  margin-top: 14px;
+}
+.words .quiet {
+  font-size: var(--small);
+}
+.words .link {
+  margin-top: 8px;
+}
+
+@media (min-width: 900px), (min-width: 600px) and (max-height: 479px) {
+  .intro {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    padding-bottom: 36px;
+  }
+}
+@media (max-height: 479px) {
+  .scene {
+    margin-top: 6px;
+  }
+  .intro {
+    padding-block: 8px 14px;
+  }
+  .intro p {
+    font-size: 1rem;
+  }
+}
+@media (min-width: 900px) {
+  .passage {
+    gap: 144px;
+  }
+  .passage article {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: 56px;
+    align-items: end;
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 480px) {
+  html:not(.still) {
+    .stage {
+      height: var(--stage);
+    }
+    .frame {
+      --foot: 212px;
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: hidden;
+      user-select: none;
+    }
+    .frame canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .stage[data-ready] canvas {
+      opacity: 1;
+    }
+    .scene {
+      position: absolute;
+      inset: 0 0 var(--foot);
+      aspect-ratio: auto;
+    }
+    .scene .giant {
+      font-size: var(--giant);
+    }
+    .scene picture {
+      display: none;
+    }
+    /*
+      On a slow connection the still picture stands in for the rope. It is as wide as the window or as high as the
+      scene, whichever is less, and fades out where it ends inside the window.
+    */
+    .stage[data-preview] {
+      .scene {
+        --fit: min(100vw, (100svh - var(--foot) + 24px) * var(--ratio));
+        --edge: calc((100vw - var(--fit)) / 2);
+      }
+      .scene picture,
+      &:not([data-ready]) .charms {
+        position: absolute;
+        inset: auto auto 0 var(--edge);
+        display: block;
+        width: var(--fit);
+        min-height: 0;
+        aspect-ratio: var(--ratio);
+        animation: appear 500ms ease both;
+      }
+      .scene picture {
+        mask-image: linear-gradient(90deg, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent);
+      }
+      canvas {
+        transition: opacity 400ms ease;
+      }
+      &[data-ready] .scene picture {
+        animation: vanish 300ms 300ms ease both;
+      }
+    }
+    .giant {
+      will-change: transform;
+    }
+    .intro {
+      position: absolute;
+      z-index: 2;
+      inset: auto 0 0;
+      min-height: var(--foot);
+      align-content: start;
+      user-select: text;
+    }
+
+    .charms {
+      position: relative;
+      z-index: 2;
+    }
+    .stage[data-ready] .charms a {
+      inset: 0 auto auto 0;
+    }
+    .charms a {
+      cursor: grab;
+      touch-action: pan-y;
+      -webkit-touch-callout: none;
+    }
+    .stage:not([data-ready], [data-preview]) .charms a {
+      visibility: hidden;
+    }
+    .stage[data-grabbing] a {
+      cursor: grabbing;
+    }
+
+    .passage {
+      display: block;
+      padding: 0;
+    }
+    .passage h2 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .passage > .giant {
+      display: block;
+      position: absolute;
+      left: calc(var(--side) - 0.045em);
+      top: calc(var(--print-bottom, 50svh) - 0.14em);
+      visibility: hidden;
+    }
+    .passage article {
+      position: absolute;
+      z-index: 2;
+      inset: auto var(--side) max(20px, 3svh);
+      display: block;
+      opacity: 0;
+      pointer-events: none;
+      user-select: text;
+    }
+    /* The picture itself hangs on the rope; this keeps its description. */
+    .passage picture {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .mark {
+      top: 100svh;
+    }
+    /* Leaves the giant name some air on short phones. */
+    @media (max-width: 699px) and (max-height: 799px) {
+      .passage .name {
+        font-size: 1.375rem;
+      }
+      .passage article {
+        font-size: 1rem;
+      }
+      .words p {
+        margin-top: 8px;
+      }
+    }
+    /* Shorter still, the giant word moves up and then gives way: there is no room between the print and the text. */
+    @media (max-width: 699px) and (max-height: 699px) {
+      .passage > .giant {
+        top: calc(var(--print-bottom, 50svh) - 0.27em);
+      }
+    }
+    @media (max-width: 699px) and (max-height: 659px), (min-width: 600px) and (max-width: 699px) and (max-height: 799px),
+      (max-width: 339px) and (max-height: 719px) {
+      .passage > .giant {
+        display: none;
+      }
+    }
+    @media (max-width: 339px) {
+      .passage .name {
+        font-size: 1.1875rem;
+      }
+      .passage article {
+        font-size: 0.9375rem;
+      }
+    }
+
+    @media (min-width: 700px) and (min-aspect-ratio: 85/100) {
+      .frame {
+        --foot: 148px;
+      }
+      .passage > .giant {
+        top: 19svh;
+        font-size: min(23vw, 35svh);
+      }
+      .passage article {
+        right: auto;
+        bottom: max(28px, 5svh);
+        width: calc(100vw - 2 * var(--side) - min(53vw, 980px) - 4.5vw);
+      }
+      @media (max-height: 859px) {
+        .passage > .giant {
+          top: 17svh;
+          font-size: min(23vw, 27svh);
+        }
+      }
+      @media (max-height: 699px) {
+        .passage > .giant {
+          top: 14svh;
+          font-size: min(23vw, 25svh);
+        }
+      }
+      /* In a narrow window the text beside the print grows tall and needs the space itself. */
+      @media (max-width: 1279px) and (max-height: 679px), (max-width: 999px) and (max-height: 879px) {
+        .passage > .giant {
+          display: none;
+        }
+      }
+    }
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vanish {
+  to {
+    opacity: 0;
+  }
+}

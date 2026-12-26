@@ -12,10 +12,16 @@ button.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(links.email);
     button.textContent = 'Copied';
-    hint.textContent = '';
-    timer = window.setTimeout(() => (button.textContent = label), 2400);
+    // The button shows it; the hint only says it to screen readers.
+    hint.classList.add('sr-only');
+    hint.textContent = 'Email address copied';
+    timer = window.setTimeout(() => {
+      button.textContent = label;
+      hint.textContent = '';
+    }, 2400);
   } catch {
     getSelection()?.selectAllChildren(address);
+    hint.classList.remove('sr-only');
     hint.textContent = 'Press Ctrl or Cmd + C to copy';
   }
 });

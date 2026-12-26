@@ -1,0 +1,27 @@
+{
+  "name": "muj-web",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/golos-text": "^6.0.0",
+    "@fontsource/tilt-warp": "^6.0.0",
+    "astro": "^7.5.3",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/three": "^0.188.0",
+    "typescript": "^6.0.3"
+  }
+}

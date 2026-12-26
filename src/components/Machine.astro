@@ -1,0 +1,619 @@
+---
+import { czk, drinks } from '../data/drinks';
+import { links, mailto } from '../data/links';
+import Head from './Head.astro';
+---
+
+<section class="hero" aria-label="Introduction">
+  <h1>Jan Jirák</h1>
+
+  <div class="intro">
+    <p>
+      I'm 20, I study applied informatics in Ostrava, and I'm looking for my first full job as a business or data
+      analyst. I've already run client work in a marketing agency I <span class="whole">co-founded</span>.
+    </p>
+    <div class="actions">
+      <a class="button primary" href={mailto}>Email Jan</a>
+      <a class="button" href={links.cv} download>Download CV</a>
+    </div>
+    <p class="email">{links.email}</p>
+  </div>
+
+  <div class="rig" data-machine>
+    <div class="floor"></div>
+    <canvas aria-hidden="true"></canvas>
+    <div class="space">
+      <div class="face">
+        <div class="cabinet"></div>
+        <div class="flank"></div>
+        <div class="pane">
+          {drinks.map((d) => <div class="column" data-drink={d.id} data-cans={d.cans} data-sinks={d.sinks} />)}
+        </div>
+        <p class="verdict" aria-hidden="true">First in total. <br />Last per school.</p>
+        <div class="rail" aria-hidden="true">
+          {
+            drinks.map((d) => (
+              <div class="slot">
+                <b class="in-total">{czk(d.total)}</b>
+                <b class="per-school">{czk(d.perSchool)}</b>
+                <span>{d.name}</span>
+              </div>
+            ))
+          }
+        </div>
+        <fieldset class="on-ink">
+          <legend class="sr-only">Which drink sells best?</legend>
+          <label class="key">
+            <input type="radio" name="measure" value="in-total" checked />
+            <span class="cap">In total</span>
+          </label>
+          <label class="key">
+            <input type="radio" name="measure" value="per-school" />
+            <span class="cap">Per school</span>
+          </label>
+        </fieldset>
+        <div class="vend"></div>
+        <Head sunglasses eager />
+      </div>
+    </div>
+  </div>
+
+  <div class="answer">
+    <h2>Which drink sells best?</h2>
+    <p class="scale">
+      Sample data<span class="roomy"> from my vending machine project</span>. 1 can = 1,000 CZK<span class="roomy"
+        >, rounded</span>.
+    </p>
+    <div class="findings" aria-live="polite">
+      <p class="in-total">
+        <strong>Gorilla looks like the winner.</strong> It brought in 18,816 CZK, more than any other drink.
+      </p>
+      <p class="per-school">
+        <strong>Per school, it comes last.</strong> Gorilla leads the total only because it is stocked in all three schools.
+        In each school it earns less than every other drink there.
+      </p>
+    </div>
+  </div>
+
+  <table class="sr-only">
+    <caption>Sales by drink in CZK, sample data</caption>
+    <thead>
+      <tr><th scope="col">Drink</th><th scope="col">In total</th><th scope="col">Schools</th><th scope="col">Per school</th></tr>
+    </thead>
+    <tbody>
+      {
+        drinks.map((d) => (
+          <tr>
+            <th scope="row">{d.name}</th>
+            <td>{czk(d.total)}</td>
+            <td>{d.schools}</td>
+            <td>{czk(d.perSchool)}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</section>
+
+<script>
+  import '../scripts/hero';
+</script>
+
+<style>
+  /*
+    Everything in the machine is measured in --u, so the whole object scales as one.
+    The numbers below are its size at --u: 1px. machine.ts reads the result from the page.
+  */
+  .hero {
+    --compact: 1;
+    --rest: -0.2;
+    --u: clamp(0.8px, 100vw / 390, 1.4px);
+    --rig-w: 390;
+    --rig-h: 494;
+    --depth: 150;
+    --lens: 1400.8; /* rig height / 2 / tan(10deg), the same lens as the 3D camera */
+    --sign: calc(77 * var(--u));
+    --gap: calc(56 * var(--u));
+    --lean: calc(-26 * var(--u)); /* "Jirák" is longer than "Jan", so the gap and the head sit left of centre */
+    --sign-base: 66;
+    --can: calc(44 * var(--u));
+    --pitch: calc(276 / 19 * var(--u));
+
+    position: relative;
+    display: grid;
+    grid-template: 'intro' auto 'rig' auto 'answer' auto / minmax(0, 1fr);
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-bottom: 56px;
+  }
+
+  h1 {
+    grid-area: rig;
+    align-self: start;
+    /* The space between the two words belongs to the head on top of the machine. */
+    margin-left: calc(50% + var(--lean) - 1.647em - var(--gap) / 2);
+    margin-top: calc(var(--sign-base) * var(--u) - 0.72em);
+    height: 0.72em;
+    font: 400 var(--sign) / 0.72 var(--display);
+    letter-spacing: -0.02em;
+    word-spacing: calc(var(--gap) - 0.21em);
+    white-space: nowrap;
+  }
+
+  .intro {
+    grid-area: intro;
+    position: relative;
+    z-index: 2;
+    padding: 4px var(--side) 18px;
+    line-height: 1.4;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .whole {
+    white-space: nowrap;
+  }
+  .email {
+    display: none;
+  }
+
+  .rig {
+    grid-area: rig;
+    justify-self: center;
+    position: relative;
+    width: calc(var(--rig-w) * var(--u));
+    height: calc(var(--rig-h) * var(--u));
+    pointer-events: none;
+  }
+  canvas,
+  .space {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  canvas {
+    visibility: hidden;
+  }
+  .space {
+    perspective: calc(var(--lens) * var(--u));
+  }
+  .floor {
+    position: absolute;
+    left: calc(8 * var(--u));
+    top: calc(472 * var(--u));
+    width: calc(376 * var(--u));
+    height: calc(24 * var(--u));
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(27 31 75 / 0.55), rgb(27 31 75 / 0.28) 55%, transparent);
+  }
+  .face {
+    position: absolute;
+    left: calc(20 * var(--u));
+    top: calc(64 * var(--u));
+    width: calc(350 * var(--u));
+    height: calc(420 * var(--u));
+    transform-style: preserve-3d;
+    transform-origin: 50% 50% calc(var(--depth) / -2 * var(--u));
+    transform: rotateY(calc(var(--rest) * 1rad));
+  }
+
+  /* The cabinet in CSS. It is the loading state, and the final state without WebGL. */
+  .cabinet,
+  .flank {
+    position: absolute;
+    inset: 0;
+    border-radius: calc(16 * var(--u));
+    background: var(--ink);
+  }
+  .flank {
+    left: 100%;
+    right: auto;
+    width: calc(var(--depth) * var(--u));
+    border-radius: 0 calc(16 * var(--u)) calc(16 * var(--u)) 0;
+    margin-left: calc(-4 * var(--u));
+    background: #30345c;
+    transform-origin: 0 50%;
+    transform: rotateY(90deg);
+  }
+  .pane {
+    position: absolute;
+    left: calc(11 * var(--u));
+    right: calc(11 * var(--u));
+    top: calc(12 * var(--u));
+    height: calc(284 * var(--u));
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    overflow: hidden;
+    border-radius: calc(8 * var(--u));
+    background:
+      linear-gradient(90deg, rgb(27 31 75 / 0.16), transparent 7% 93%, rgb(27 31 75 / 0.16)),
+      linear-gradient(var(--white), var(--glass) 40%);
+  }
+  .column {
+    transition: transform 700ms var(--ease-out);
+  }
+  .hero:has([value='per-school']:checked) .column {
+    transform: translateY(calc(var(--sinks) * var(--pitch)));
+  }
+  .column:nth-child(2) {
+    transition-delay: 40ms;
+  }
+  .column:nth-child(3) {
+    transition-delay: 80ms;
+  }
+  .column:nth-child(4) {
+    transition-delay: 120ms;
+  }
+  .column:nth-child(5) {
+    transition-delay: 160ms;
+  }
+  .vend {
+    position: absolute;
+    right: calc(14 * var(--u));
+    top: calc(350 * var(--u));
+    width: calc(100 * var(--u));
+    height: calc(54 * var(--u));
+    border-radius: calc(8 * var(--u));
+    background: url('../assets/cans/gorilla.webp') center 88% / 80% auto no-repeat var(--muted);
+  }
+  .is-3d canvas {
+    visibility: visible;
+  }
+  .is-3d :is(.cabinet, .flank, .pane, .vend) {
+    visibility: hidden;
+  }
+
+  .rail {
+    position: absolute;
+    left: calc(11 * var(--u));
+    right: calc(11 * var(--u));
+    top: calc(296 * var(--u));
+    height: calc(48 * var(--u));
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    align-items: center;
+    color: var(--white);
+  }
+  .slot {
+    font-size: max(13px, 12 * var(--u));
+    line-height: 1.25;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .slot b {
+    font-size: max(13px, 13 * var(--u));
+  }
+  .slot span {
+    display: block;
+    color: var(--muted-ink);
+  }
+
+  fieldset {
+    position: absolute;
+    left: calc(14 * var(--u));
+    top: calc(350 * var(--u));
+    width: calc(214 * var(--u));
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: calc(8 * var(--u));
+    pointer-events: auto;
+  }
+  .key {
+    --travel: 6px;
+    position: relative;
+    border-radius: max(10px, 13 * var(--u));
+    background: var(--muted); /* the slab the cap travels onto */
+    transform: translateY(0);
+    perspective: 500px;
+    cursor: pointer;
+  }
+  .key input {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .cap {
+    display: grid;
+    place-items: center;
+    min-height: max(44px, 48 * var(--u));
+    margin-bottom: 6px;
+    border-radius: inherit;
+    background: var(--white);
+    color: var(--ink);
+    font-size: max(14px, 15 * var(--u));
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 160ms ease;
+  }
+  input:checked + .cap {
+    background: var(--body);
+    transform: translateY(var(--travel));
+  }
+  .key:has(:focus-visible) {
+    outline: 3px solid var(--orange);
+    outline-offset: 3px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .key:hover input:not(:checked) + .cap {
+      background: #dfe8fb;
+    }
+  }
+
+  .rig :global(.head) {
+    position: absolute;
+    width: calc(92 * var(--u));
+    left: calc(129 * var(--u) + var(--lean));
+    bottom: calc(416 * var(--u));
+    transform: translateZ(-20px);
+  }
+  .rig :global(.glasses) {
+    transition: opacity 160ms ease;
+  }
+  .hero:has([value='per-school']:checked) :global(.glasses) {
+    opacity: 0;
+  }
+
+  .verdict {
+    position: absolute;
+    left: calc(34 * var(--u));
+    top: calc(30 * var(--u));
+    font: 400 calc(30 * var(--u)) / 1 var(--display);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 120ms ease;
+  }
+  .hero:has([value='per-school']:checked) .verdict {
+    opacity: 1;
+    transition: opacity 200ms ease 480ms;
+  }
+
+  .answer {
+    grid-area: answer;
+    position: relative;
+    z-index: 2;
+    padding: 16px var(--side) 0;
+  }
+  h2 {
+    margin-bottom: 8px;
+    font: 400 1.75rem/1.05 var(--display);
+  }
+  .scale {
+    margin-bottom: 12px;
+    font-size: var(--small);
+    color: var(--muted-green);
+  }
+  .roomy {
+    display: none;
+  }
+  /* Both answers share one cell, so switching never moves the page. */
+  .findings {
+    display: grid;
+  }
+  .findings p {
+    grid-area: 1 / 1;
+  }
+  .per-school {
+    visibility: hidden;
+  }
+  .hero:has([value='per-school']:checked) {
+    .per-school {
+      visibility: visible;
+    }
+    .in-total {
+      visibility: hidden;
+    }
+  }
+  .slot {
+    display: grid;
+  }
+  .slot b {
+    grid-area: 1 / 1;
+  }
+
+  /* From 700px the machine takes its full, wider shape. */
+  @media (min-width: 700px) {
+    .hero {
+      --compact: 0;
+      --rest: -0.27;
+      --u: clamp(0.62px, min(100vw / 900, (100svh - 240px) / 836), 1.1px);
+      --rig-w: 900;
+      --rig-h: 836;
+      --depth: 300;
+      --lens: 2370.6;
+      --sign: calc(168 * var(--u));
+      --gap: calc(180 * var(--u));
+      --lean: calc(-56 * var(--u));
+      --sign-base: 166;
+      --can: calc(78 * var(--u));
+      --pitch: calc(428 / 19 * var(--u));
+    }
+    .intro {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      padding-block: 8px calc(66 * var(--u) + 8px); /* room for the curls */
+    }
+    .intro p {
+      max-width: 46ch;
+    }
+    .actions {
+      flex-wrap: nowrap;
+      margin: 0;
+    }
+    .floor {
+      left: calc(105 * var(--u));
+      top: calc(796 * var(--u));
+      width: calc(780 * var(--u));
+      height: calc(44 * var(--u));
+    }
+    .face {
+      left: calc(130 * var(--u));
+      top: calc(160 * var(--u));
+      width: calc(640 * var(--u));
+      height: calc(656 * var(--u));
+    }
+    .cabinet {
+      border-radius: calc(26 * var(--u));
+    }
+    .pane {
+      left: calc(22 * var(--u));
+      right: calc(22 * var(--u));
+      top: calc(22 * var(--u));
+      height: calc(442 * var(--u));
+      border-radius: calc(12 * var(--u));
+    }
+    .rail {
+      left: calc(22 * var(--u));
+      right: calc(22 * var(--u));
+      top: calc(464 * var(--u));
+      height: calc(66 * var(--u));
+    }
+    .slot {
+      font-size: max(13px, 15 * var(--u));
+      line-height: 1.2;
+    }
+    .slot b {
+      font-size: max(14px, 19 * var(--u));
+    }
+    fieldset {
+      left: calc(28 * var(--u));
+      top: calc(540 * var(--u));
+      width: calc(340 * var(--u));
+      gap: calc(12 * var(--u));
+    }
+    .cap {
+      min-height: max(44px, 64 * var(--u));
+      font-size: max(14px, 18 * var(--u));
+    }
+    .vend {
+      right: calc(28 * var(--u));
+      top: calc(540 * var(--u));
+      width: calc(216 * var(--u));
+      height: calc(76 * var(--u));
+      border-radius: calc(12 * var(--u));
+      background-size: 72% auto;
+    }
+    .rig :global(.head) {
+      width: calc(248 * var(--u));
+      left: calc(196 * var(--u) + var(--lean));
+      bottom: calc(648 * var(--u));
+    }
+    .verdict {
+      left: calc(84 * var(--u));
+      top: calc(58 * var(--u));
+      font-size: calc(58 * var(--u));
+    }
+    .answer {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 0 32px;
+      padding-top: 24px;
+    }
+    .scale {
+      order: 1;
+      margin: 12px 0 0;
+    }
+    .roomy {
+      display: inline;
+    }
+    h2 {
+      grid-row: span 2;
+      font-size: 2.25rem;
+    }
+  }
+
+  /* From 1024px the copy stands on both sides of the machine and everything fits one screen. */
+  @media (min-width: 1024px) {
+    .hero {
+      --u: clamp(0.62px, min(100vw / 1560, (100svh - 80px) / 836), 1.08px);
+      --sign: calc(222 * var(--u));
+      --sign-base: 170;
+      --gap: calc(206 * var(--u));
+      --lean: 0px;
+      --copy: 1.0625rem;
+      grid-template: 'intro rig answer' auto / minmax(0, 1fr) calc(706 * var(--u)) minmax(0, 1fr);
+      column-gap: 20px;
+      padding-block: 16px 24px;
+    }
+    h1 {
+      grid-area: 1 / 1 / 2 / 4;
+    }
+    .intro {
+      display: block;
+      align-self: start;
+      padding: calc(222 * var(--u)) 0 0 var(--side);
+      font-size: calc(var(--copy) * 1.15);
+      line-height: 1.35;
+    }
+    .actions {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .email {
+      display: block;
+      margin-top: 14px;
+      font-size: var(--small);
+      font-weight: 500;
+      user-select: all;
+    }
+    .rig :global(.head) {
+      width: calc(268 * var(--u));
+      left: calc(186 * var(--u));
+    }
+    .answer {
+      display: flex;
+      flex-direction: column;
+      align-self: end;
+      padding: 0 var(--side) 0 0;
+      font-size: var(--copy);
+    }
+    h2 {
+      margin-bottom: 14px;
+      font-size: calc(var(--copy) * 1.7);
+      line-height: 1;
+    }
+  }
+  @media (min-width: 1280px) {
+    .hero {
+      --u: clamp(0.62px, min(100vw / 1440, (100svh - 80px) / 836), 1.08px);
+    }
+    .answer {
+      padding-bottom: calc(30 * var(--u));
+    }
+  }
+  @media (min-width: 1360px) and (min-height: 820px) {
+    .hero {
+      --copy: 1.1875rem;
+    }
+    h2 {
+      font-size: 2.375rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .column,
+    .rig :global(.glasses),
+    .verdict,
+    .hero:has([value='per-school']:checked) .verdict,
+    .cap {
+      transition: none;
+    }
+  }
+</style>

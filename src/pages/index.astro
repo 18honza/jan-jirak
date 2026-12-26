@@ -1,0 +1,36 @@
+---
+import Background from '../components/Background.astro';
+import Channel from '../components/Channel.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Machine from '../components/Machine.astro';
+import Outside from '../components/Outside.astro';
+import Projects from '../components/Projects.astro';
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="Jan Jirák, aspiring business and data analyst in Ostrava"
+  description="Jan Jirák studies applied informatics in Ostrava and is looking for his first full job as a business or data analyst. Projects in SQL and Python, experience and contact."
+>
+  <a class="skip" href="#content">Skip to content</a>
+  <Header home />
+  <main id="content">
+    <Machine />
+    <div class="run" data-run>
+      <Projects />
+      <Background />
+      <Outside />
+      <Contact />
+      <Channel />
+    </div>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .run {
+    position: relative;
+  }
+</style>

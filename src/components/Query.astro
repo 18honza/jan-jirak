@@ -1,0 +1,68 @@
+---
+import { query } from '../data/schema';
+
+/*
+  Each line of the query is its own block with a hanging indent, so a narrow screen wraps it instead of hiding the end.
+  The spaces that line it up on wide screens are kept apart, because a phone has no room for them.
+*/
+const lines = query.split('\n').map((line) => {
+  const [, lead, code] = line.match(/^(\s*)(.*)$/)!;
+  return {
+    lead,
+    parts: code.split(/(\bAS \w+,?|\b(?:SELECT|SUM|COUNT|DISTINCT|ROUND|FROM|JOIN|ON|GROUP BY|ORDER BY|DESC)\b)/),
+  };
+});
+---
+
+<pre class="on-ink"><code>{lines.map(({ lead, parts }) => (
+  <span class:list={['line', { inner: lead }]}>{lead && <span class="lead">{lead}</span>}{parts.map((part, i) => {
+    if (i % 2 === 0) return part;
+    if (!part.startsWith('AS ')) return <b>{part}</b>;
+    return <span class="alias"><b>AS</b>{part.slice(2)}</span>;
+  })}</span>
+))}</code></pre>
+
+<style>
+  pre {
+    padding: 18px 16px;
+    border-radius: 12px;
+    background: var(--ink);
+    color: var(--white);
+    font: 400 13.5px/1.6 var(--code);
+  }
+  code {
+    font: inherit;
+  }
+  .line {
+    display: block;
+    padding-left: 2ch;
+    text-indent: -2ch;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .inner {
+    padding-left: 4ch;
+  }
+  .lead {
+    display: none;
+  }
+  .alias {
+    white-space: nowrap;
+  }
+  b {
+    font-weight: 600;
+    color: var(--body);
+  }
+  @media (min-width: 700px) {
+    pre {
+      padding: 22px 24px;
+      font-size: 15px;
+    }
+    .inner {
+      padding-left: 2ch;
+    }
+    .lead {
+      display: inline;
+    }
+  }
+</style>

@@ -1,0 +1,107 @@
+---
+const interests = [
+  { title: 'Mountaineering', orange: true },
+  { title: 'Motorsport' },
+  { title: 'Investing', detail: 'equities, options, futures' },
+];
+---
+
+<section class="wrap beside" aria-labelledby="outside-title">
+  <h2 class="title" id="outside-title">Outside work</h2>
+  <div class="shelf" data-shelf>
+    <ul>
+      {
+        interests.map(({ title, detail, orange }) => (
+          <li class:list={{ orange }} data-title={title} data-detail={detail}>
+            <div class="label">
+              <h3>{title}</h3>
+              {detail && <p>{detail}</p>}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+    <canvas aria-hidden="true"></canvas>
+  </div>
+</section>
+
+<script>
+  import '../scripts/shelf';
+</script>
+
+<style>
+  section {
+    padding-bottom: var(--section);
+  }
+  .title {
+    margin-bottom: 56px;
+  }
+  .shelf {
+    position: relative;
+    isolation: isolate;
+  }
+  ul {
+    display: grid;
+    gap: 40px 20px;
+  }
+  li {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 800 / 266;
+    background: url('../assets/cans/blank-silver.webp') center / 100% 100% no-repeat;
+    text-align: center;
+  }
+  li.orange {
+    background-image: url('../assets/cans/blank-orange.webp');
+  }
+  /* Where the can touches the ground. The canvas lies above it. */
+  li::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: auto 1% -14%;
+    height: 27%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(27 31 75 / 0.65), rgb(27 31 75 / 0.32) 60%, transparent);
+  }
+  .label {
+    padding-right: 4%;
+  }
+  h3 {
+    font: 400 clamp(1.5rem, 8.4vw, 2.75rem) / 1 var(--display);
+  }
+  .label p {
+    margin-top: 4px;
+    font-size: var(--small);
+    font-weight: 500;
+  }
+  /* The canvas is larger than the list, so a turned can is never cut off. */
+  canvas {
+    position: absolute;
+    inset: -40px -20px;
+    width: calc(100% + 40px);
+    height: calc(100% + 80px);
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .is-3d canvas {
+    visibility: visible;
+  }
+  /* The labels are painted on the 3D cans; the text stays for screen readers and search. */
+  .is-3d li {
+    background: none;
+  }
+  .is-3d .label {
+    opacity: 0;
+  }
+
+  @media (min-width: 900px) {
+    ul {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    h3 {
+      font-size: clamp(1.5rem, 2.6vw, 2.375rem);
+    }
+  }
+</style>

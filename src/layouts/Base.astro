@@ -1,0 +1,71 @@
+---
+import tiltWarp from '../../node_modules/@fontsource/tilt-warp/files/tilt-warp-latin-400-normal.woff2?url';
+import golos from '../../node_modules/@fontsource-variable/golos-text/files/golos-text-latin-wght-normal.woff2?url';
+import '../styles/global.css';
+import { analyticsEnabled, site } from '../site.config';
+
+interface Props {
+  title: string;
+  description: string;
+  lang?: 'en' | 'cs';
+  noindex?: boolean;
+  /** The same page in each language, by path. */
+  translations?: { en: string; cs: string };
+}
+const { title, description, lang = 'en', noindex = false, translations } = Astro.props;
+const absolute = (path: string) => new URL(path, site.url).href;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#7ED348" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="preload" as="font" type="font/woff2" href={tiltWarp} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={golos} crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Jan Jirák" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={lang === 'cs' ? 'cs_CZ' : 'en_GB'} />
+    {
+      site.url && !noindex && (
+        <>
+          <link rel="canonical" href={absolute(Astro.url.pathname)} />
+          <meta property="og:url" content={absolute(Astro.url.pathname)} />
+          <meta property="og:image" content={absolute('/social.png')} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content="Jan Jirák: his cartoon head on top of a vending machine full of cans" />
+          <meta name="twitter:card" content="summary_large_image" />
+          {translations &&
+            Object.entries(translations).map(([code, path]) => (
+              <link rel="alternate" hreflang={code} href={absolute(path)} />
+            ))}
+        </>
+      )
+    }
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+    {
+      analyticsEnabled && (
+        <script
+          is:inline
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: site.analyticsToken })}
+        />
+      )
+    }
+  </body>
+</html>

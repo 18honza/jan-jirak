@@ -1,0 +1,112 @@
+---
+import { analyticsEnabled, site } from '../site.config';
+---
+
+<h1>Privacy notice</h1>
+<p>Last updated: {site.legalUpdated.en}</p>
+<p>
+  This site has no contact form, no accounts, no advertising and no cookies of its own. Personal data is
+  involved in {analyticsEnabled ? 'three' : 'two'} situations: when your browser loads the site, {
+    analyticsEnabled && 'when visits are counted, '
+  }and when you contact me.
+</p>
+
+<h2>Who is responsible</h2>
+<p>
+  The controller is Jan Jirák, a private person living in Ostrava, Czech Republic. Write to <a
+    href="mailto:honzajirak18@gmail.com">honzajirak18@gmail.com</a
+  > or call <a href="tel:+420730811665">+420 730 811 665</a> about anything in this notice.
+</p>
+
+<h2>When you visit the site</h2>
+<p>
+  The site is hosted by Cloudflare, Inc. (USA). To deliver pages and block attacks, Cloudflare processes technical
+  data such as your IP address, browser type, the page requested and the time of the request. I do not use this data
+  to identify you.
+</p>
+<ul>
+  <li><strong>Purpose:</strong> delivering the site and keeping it secure.</li>
+  <li>
+    <strong>Legal basis:</strong> legitimate interest in running a working, secure site, Article 6(1)(f) GDPR.
+  </li>
+  <li>
+    <strong>How long:</strong> I keep no visitor logs. Cloudflare keeps technical data for the limited time set out in
+    its <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>.
+  </li>
+</ul>
+
+{
+  analyticsEnabled && (
+    <>
+      <h2>Visitor statistics</h2>
+      <p>
+        I use Cloudflare Web Analytics to see how many people visit, which pages they open and how fast those pages
+        load. It does not use cookies or local storage, and it does not fingerprint visitors by IP address or browser.
+        I only see totals, never individual people.
+      </p>
+      <ul>
+        <li>
+          <strong>Purpose:</strong> understanding whether the site is useful and works well.
+        </li>
+        <li>
+          <strong>Legal basis:</strong> legitimate interest in improving the site, Article 6(1)(f) GDPR.
+        </li>
+      </ul>
+    </>
+  )
+}
+
+<h2>When you contact me</h2>
+<p>
+  If you email me, call me or write to me on LinkedIn, I use your name, contact details and message to reply and to
+  discuss a possible job or cooperation.
+</p>
+<ul>
+  <li>
+    <strong>Legal basis:</strong> steps taken before entering into a contract, Article 6(1)(b) GDPR, or legitimate
+    interest in answering messages, Article 6(1)(f) GDPR.
+  </li>
+  <li>
+    <strong>How long:</strong> at most 12 months after our last message, unless we agree to work together or the law
+    requires longer.
+  </li>
+  <li>
+    <strong>Do you have to provide it?</strong> No. Without contact details I just cannot reply.
+  </li>
+</ul>
+
+<h2>Who else receives data</h2>
+<ul>
+  <li>Cloudflare, Inc., which hosts the site.</li>
+  <li>Google Ireland Limited, which provides my email account.</li>
+  <li>LinkedIn Ireland Unlimited Company, if you write to me there. It is responsible for its own platform.</li>
+</ul>
+<p>
+  These companies may process data in the United States. Transfers rely on the EU-US Data Privacy Framework or on
+  standard contractual clauses approved by the European Commission. I never sell personal data.
+</p>
+
+<h2>Cookies</h2>
+<p>
+  I do not set cookies, so there is no cookie banner. If the site comes under attack, Cloudflare may set a security
+  cookie that is strictly necessary to tell people from bots. Section 89(3) of the Czech Electronic Communications Act
+  (No. 127/2005 Coll.) does not require consent for cookies that are strictly necessary.
+</p>
+
+<h2>Your rights</h2>
+<p>You can ask me to:</p>
+<ul>
+  <li>confirm whether I process your data and give you a copy,</li>
+  <li>correct or complete it,</li>
+  <li>delete it, or restrict how I use it,</li>
+  <li>give you data you provided in a portable format, where the law allows it.</li>
+</ul>
+<p>
+  <strong>Right to object: you can object at any time to processing based on legitimate interest.</strong> I will then stop,
+  unless there are compelling legal reasons to continue.
+</p>
+<p>I will answer within one month. There is no automated decision-making or profiling.</p>
+<p>
+  You can also complain to the Czech supervisory authority: Úřad pro ochranu osobních údajů, Pplk. Sochora 27, 170 00
+  Praha 7, <a href="mailto:posta@uoou.gov.cz">posta@uoou.gov.cz</a>, <a href="https://uoou.gov.cz">uoou.gov.cz</a>.
+</p>

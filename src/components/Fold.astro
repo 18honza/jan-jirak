@@ -1,0 +1,79 @@
+---
+interface Props {
+  /** Text of the control that opens the content on phones. */
+  label: string;
+}
+---
+
+{/* Closed on phones, always open from 700px. Browsers that cannot force it open keep the control at every width. */}
+<details>
+  <summary>
+    {Astro.props.label}
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5.5 8 11l5.5-5.5"></path></svg>
+  </summary>
+  <slot />
+</details>
+
+<style>
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 52px;
+    padding: 10px 18px;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+    transition:
+      transform 160ms var(--ease-out),
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:active {
+    transform: scale(0.98);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    summary:hover {
+      background: var(--ink);
+      color: var(--white);
+    }
+  }
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: rotate 160ms var(--ease-out);
+  }
+  [open] > summary {
+    margin-bottom: 16px;
+  }
+  [open] svg {
+    rotate: 180deg;
+  }
+
+  @media (min-width: 700px) {
+    @supports selector(::details-content) {
+      summary {
+        display: none;
+      }
+      details::details-content {
+        display: block;
+        block-size: auto;
+        content-visibility: visible;
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    summary,
+    svg {
+      transition: none;
+    }
+  }
+</style>

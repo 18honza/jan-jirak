@@ -1,0 +1,83 @@
+---
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { drinks } from '../data/drinks';
+import Base from '../layouts/Base.astro';
+
+// The fourth column is sold out.
+const slots = drinks.map((drink, i) => (i === 3 ? undefined : drink));
+---
+
+<Base title="Page not found | Jan Jirák" description="The page you asked for is not here." noindex>
+  <a class="skip" href="#content">Skip to content</a>
+  <Header />
+  <main id="content" class="wrap">
+    <div class="text">
+      <h1 class="title">This slot is empty.</h1>
+      <p>The page you asked for is not here.</p>
+      <a class="button primary" href="/">Back to the machine</a>
+    </div>
+    <div class="machine" aria-hidden="true">
+      <div class="window">
+        {slots.map((drink) => <div class="column" data-drink={drink?.id} data-cans={drink?.cans} />)}
+      </div>
+      <div class="rail">{slots.map((drink) => <span class:list={{ empty: !drink }}>{drink?.name ?? '404'}</span>)}</div>
+    </div>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  main {
+    display: grid;
+    gap: 40px;
+    padding-block: 32px var(--section);
+  }
+  p {
+    margin-block: 20px 24px;
+  }
+  .machine {
+    --pitch: calc(min(100vw - 2 * var(--side), 640px) * 0.034);
+    max-width: 640px;
+    padding: 3.4%;
+    border-radius: 26px;
+    background: var(--ink);
+    color: var(--white);
+  }
+  .window,
+  .rail {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .window {
+    height: calc(var(--pitch) * 19.6);
+    border-radius: 12px;
+    overflow: hidden;
+    background:
+      linear-gradient(90deg, rgb(27 31 75 / 0.16), transparent 7% 93%, rgb(27 31 75 / 0.16)),
+      linear-gradient(var(--white), var(--glass) 40%);
+  }
+  .column {
+    --can: calc(var(--pitch) * 2.9);
+  }
+  .rail {
+    padding-top: 14px;
+    font-size: clamp(0.75rem, 2.6vw, 1rem);
+    text-align: center;
+    color: var(--muted-ink);
+  }
+  .empty {
+    color: var(--white);
+    font-weight: 600;
+  }
+  @media (min-width: 900px) {
+    main {
+      grid-template-columns: 1fr minmax(0, 560px);
+      align-items: center;
+      gap: 56px;
+    }
+    .machine {
+      --pitch: 18.6px;
+    }
+  }
+</style>

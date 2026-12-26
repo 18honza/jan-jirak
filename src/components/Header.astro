@@ -1,0 +1,87 @@
+---
+import { links } from '../data/links';
+interface Props {
+  /** On the other pages every link leads back to the home page. */
+  home?: boolean;
+}
+const root = Astro.props.home ? '' : '/';
+---
+
+<header class="wrap">
+  <a class="brand" href="/">Jan Jirák</a>
+  <nav aria-label="Main">
+    <a class="wide" href={`${root}#projects`}>Projects</a>
+    <a href={`${root}#experience`}>Experience</a>
+    <a href={`${root}#contact`}>Contact</a>
+    <a href={links.cv} download><span class="verb">Download </span>CV</a>
+  </nav>
+</header>
+
+<style>
+  header {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 52px;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  .brand {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  nav {
+    display: flex;
+    gap: clamp(12px, 5vw, 20px);
+  }
+  a {
+    padding-block: 12px;
+    text-decoration: none;
+  }
+  .wide {
+    display: none;
+  }
+  /* A phone has room for "CV" only; screen readers still get the whole name. */
+  .verb {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: pre;
+  }
+  @media (max-width: 359px) {
+    header {
+      font-size: 0.9375rem;
+    }
+    nav {
+      gap: 10px;
+    }
+  }
+  @media (min-width: 700px) {
+    header {
+      height: 64px;
+    }
+    .wide {
+      display: inline;
+    }
+    .verb {
+      position: static;
+      clip-path: none;
+    }
+  }
+  /* Below this the name's curls reach the wider row. */
+  @media (min-width: 1280px) {
+    nav {
+      gap: 32px;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    a:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+    }
+  }
+</style>

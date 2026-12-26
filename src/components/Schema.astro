@@ -1,0 +1,165 @@
+---
+import { schema } from '../data/schema';
+
+/*
+  Row positions of the drawing in px. They mirror the fixed sizes in the styles below:
+  2px border, 36px heading, 28px rows, 28px between tables, middle column 14px lower.
+*/
+const row = (top: number, index: number) => top + 2 + 36 + 28 * index + 14;
+const locations = row(0, 0);
+const suppliers = row(208 + 14, 0);
+const machines = row(14, 0);
+const products = row(14 + 180 + 28, 0);
+const sales = row(0, 0);
+const restocks = row(208 + 28, 0);
+
+type Line = { from: number; to: number; turn: number };
+const W = 48;
+const gutters: Line[][] = [
+  [
+    { from: locations, to: machines + 28, turn: 20 },
+    { from: suppliers, to: products + 5 * 28, turn: 20 },
+  ],
+  [
+    { from: machines, to: sales + 28, turn: 28 },
+    { from: machines, to: restocks + 28, turn: 28 },
+    { from: products, to: sales + 56, turn: 14 },
+    { from: products, to: restocks + 56, turn: 14 },
+  ],
+];
+const path = ({ from, to, turn }: Line) =>
+  `M0 ${from}H${turn}V${to}H${W} M${W - 11} ${to}L${W} ${to - 6} M${W - 11} ${to}L${W} ${to + 6}`;
+---
+
+<figure>
+  <div class="schema">
+    {
+      schema.map((tables, i) => (
+        <>
+          <div class="tables">
+            {tables.map((table) => (
+              <div class="table">
+                <h4>{table.name}</h4>
+                <ul>
+                  {table.fields.map((field) => (
+                    <li class:list={{ key: field.name === 'id' || field.to }}>
+                      <span>{field.name}</span>
+                      {field.to && <small>to {field.to}</small>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          {gutters[i] && (
+            <svg width={W} height="444" viewBox={`0 0 ${W} 444`} aria-hidden="true">
+              {gutters[i].map((line) => (
+                <path d={path(line)} />
+              ))}
+            </svg>
+          )}
+        </>
+      ))
+    }
+  </div>
+  <figcaption class="note">Six tables. A fork marks the side that can hold many rows.</figcaption>
+</figure>
+
+<style>
+  .schema {
+    columns: 2;
+    column-gap: 12px;
+  }
+  .table {
+    break-inside: avoid;
+    margin-bottom: 12px;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    background: var(--white);
+    overflow: hidden;
+  }
+  h4 {
+    height: 36px;
+    padding: 0 12px;
+    background: var(--ink);
+    color: var(--white);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 34px;
+  }
+  li {
+    min-height: 28px;
+    padding: 0 12px;
+    font-size: 0.9375rem;
+    line-height: 28px;
+    color: var(--muted);
+  }
+  li + li {
+    border-top: 1px solid var(--line);
+  }
+  .key {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  small {
+    display: block;
+    margin-top: -6px;
+    padding-bottom: 4px;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 18px;
+    color: var(--muted);
+  }
+  svg,
+  figcaption {
+    display: none;
+  }
+
+  @media (min-width: 700px) {
+    .schema {
+      columns: auto;
+      gap: 0;
+      display: grid;
+      grid-template-columns: 1fr 48px 1fr 48px 1fr;
+    }
+    .tables {
+      display: grid;
+      align-content: start;
+      gap: 28px;
+    }
+    .tables:nth-of-type(2) {
+      padding-top: 14px;
+    }
+    .tables:nth-of-type(1) {
+      gap: 42px; /* puts Suppliers level with Products */
+    }
+    .table {
+      margin: 0;
+    }
+    li {
+      height: 28px;
+    }
+    li + li {
+      border: 0;
+      box-shadow: inset 0 1px var(--line);
+    }
+    small {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    svg {
+      display: block;
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 2;
+      stroke-linejoin: round;
+    }
+    figcaption {
+      display: block;
+      margin-top: 16px;
+    }
+  }
+</style>

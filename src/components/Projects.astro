@@ -1,0 +1,288 @@
+---
+import { Image } from 'astro:assets';
+import frontier from '../assets/portfolio-frontier.png';
+import catalogue from '../assets/vyvent-catalogue.png';
+import { links } from '../data/links';
+import Fold from './Fold.astro';
+import Query from './Query.astro';
+import Schema from './Schema.astro';
+
+const tabs = [
+  ['Overview', 'Where does the account stand today, in CZK?'],
+  ['Positions and signals', 'What is each position telling me?'],
+  [
+    'Orders and history',
+    'What is waiting and what went through? Cash, pending orders and past fills, once the Trading212 API is connected.',
+  ],
+  ['Plays and research', 'What deserves a closer look?'],
+  ['Optimizer', 'Which mix sits on the efficient frontier? It compares max-Sharpe and min-volatility portfolios.'],
+  ['Risk', 'What could go wrong? VaR, CVaR, beta, Sortino, correlations, drawdown and concentration.'],
+];
+---
+
+<section id="projects" aria-labelledby="projects-title">
+  <div class="wrap beside">
+    <h2 class="title" id="projects-title">Projects</h2>
+
+    <article class="vending">
+      <div class="text">
+        <h3 class="name">Vending machine database</h3>
+        <p class="note">July 2026</p>
+        <p>
+          A friend and I are exploring energy drink machines in high schools. I modelled the business first: six tables,
+          three schools, one school year of sample sales.
+        </p>
+        <ul class="decisions">
+          <li>I dropped a many-to-many supplier table. It solved a problem we did not have.</li>
+          <li>Cost and price have separate names, so margins stay clear.</li>
+          <li>My conclusion: with two people and a handful of machines, a spreadsheet would do the job.</li>
+        </ul>
+        <p class="note">Sample data. Claude was my tutor and helped draft the write-up.</p>
+        <a class="link" href={links.repos.vending}>View the database on GitHub</a>
+      </div>
+      <Fold label="Show the six tables">
+        <Schema />
+      </Fold>
+      <div class="about-query">
+        <h4 class="entry">The query behind the Per school button</h4>
+        <p>
+          It divides each drink's sales by the number of schools that stock it. That one division moves Gorilla from first
+          place to last.
+        </p>
+      </div>
+      <Query />
+    </article>
+
+    <article class="portfolio">
+      <div class="text">
+        <h3 class="name">Portfolio Command Center</h3>
+        <p class="note">2026. Streamlit, pandas, cvxpy, plotly, yfinance</p>
+        <p>A local Python dashboard for my Trading212 account. It recommends; it never places an order.</p>
+        <p class="note">AI-assisted: daily research runs through Claude Code.</p>
+        <a class="link" href={links.repos.portfolio}>View the dashboard on GitHub</a>
+      </div>
+      <figure class="chart">
+        <Image
+          src={frontier}
+          alt="Chart of yearly volatility against yearly return. A curve climbs from the minimum-volatility portfolio to the maximum-Sharpe portfolio. The current sample portfolio lies far to the right, with much more volatility."
+          widths={[700, 1100, 1640]}
+          sizes="(min-width: 1100px) 900px, 125vw"
+        />
+        <figcaption>
+          <b>Optimizer tab with a sample portfolio, not my account.</b> Further right is riskier, higher up earns more. The
+          curve is the efficient frontier.
+        </figcaption>
+      </figure>
+      <div class="tabs">
+        <Fold label="What the six tabs answer">
+          <dl>
+            {
+              tabs.map(([name, question]) => (
+                <div>
+                  <dt>{name}</dt>
+                  <dd>{question}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </Fold>
+      </div>
+    </article>
+
+    <article class="vyvent">
+      <div class="text">
+        <h3 class="name">Vyvent</h3>
+        <p class="note">2026. React, TypeScript, Vite, Tailwind</p>
+        <p>
+          A prototype of a Czech event ticket marketplace, from catalogue to checkout. It runs on mock data and is not a
+          live product.
+        </p>
+        <p>It has four screens: catalogue, event detail, checkout and sign-up.</p>
+        <a class="link" href={links.repos.vyvent}>View the prototype on GitHub</a>
+      </div>
+      <figure class="ticket">
+        <Image
+          src={catalogue}
+          alt="The Vyvent catalogue in Czech: a search box under the question what are you doing this weekend, filters for date, price, genre and city, and a row of recommended events."
+          widths={[640, 1000, 1600]}
+          sizes="(min-width: 1100px) 660px, 100vw"
+        />
+        <figcaption>Mock data</figcaption>
+      </figure>
+    </article>
+  </div>
+</section>
+
+<style>
+  section {
+    background: var(--glass);
+    padding-block: var(--section);
+  }
+  .title {
+    margin-bottom: 56px;
+  }
+  article > p,
+  .text > p {
+    margin-top: 16px;
+  }
+  article .name + .note {
+    margin-top: 8px;
+  }
+  .link {
+    margin-top: 6px;
+  }
+
+  .vending {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+  .decisions {
+    margin-block: 24px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .decisions li {
+    padding-block: 14px;
+    border-top: 2px solid var(--ink);
+    text-wrap: pretty;
+  }
+  .about-query p {
+    margin-top: 10px;
+  }
+  .about-query {
+    margin-bottom: -20px;
+  }
+
+  .portfolio,
+  .vyvent {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    margin-top: 96px;
+  }
+
+  /* The screenshot sits in the same ink frame as the machine's window. */
+  .chart {
+    padding: 8px;
+    border-radius: 18px;
+    background: var(--ink);
+    color: var(--muted-ink);
+  }
+  .chart img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1296 / 898; /* leaves out the legend, whose names are also written in the chart */
+    object-fit: cover;
+    object-position: 0 0;
+    border-radius: 11px;
+  }
+  .chart figcaption {
+    padding: 14px 12px 10px;
+    font-size: var(--small);
+    text-wrap: pretty;
+  }
+  .chart b {
+    color: var(--white);
+  }
+
+  dl {
+    border-bottom: 2px solid var(--ink);
+  }
+  dl div {
+    padding-block: 14px;
+    border-top: 2px solid var(--ink);
+  }
+  dt {
+    font: 400 1.375rem/1.15 var(--display);
+  }
+  dd {
+    margin-top: 6px;
+    text-wrap: pretty;
+  }
+
+  /* One torn-off ticket. The picture is its face, the stub carries the label. */
+  .ticket {
+    --notch: 11px;
+    --stub: 58px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--stub);
+    border-radius: 14px;
+    background: var(--ink);
+    color: var(--white);
+    overflow: hidden;
+    rotate: -1.5deg;
+    /* Two punched holes where the stub tears off. */
+    mask:
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, transparent 97%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, transparent 97%, #000) bottom / 100% 51%
+        no-repeat;
+  }
+  .ticket img {
+    width: 100%;
+    height: auto;
+  }
+  .ticket figcaption {
+    margin: 18px 0; /* physical: the text runs vertically */
+    border-left: 2px dashed var(--white);
+    font: 400 1.5rem / calc(var(--stub) - 2px) var(--display);
+    text-align: center;
+    writing-mode: vertical-rl;
+  }
+
+  @media (min-width: 700px) {
+    dl {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px 40px;
+      border: 0;
+    }
+    .portfolio,
+    .vyvent {
+      gap: 40px;
+      margin-top: 144px;
+    }
+    .chart {
+      padding: 10px;
+      border-radius: 22px;
+    }
+    .chart img {
+      border-radius: 13px;
+    }
+    .ticket {
+      --notch: 16px;
+      --stub: 92px;
+    }
+    .ticket figcaption {
+      margin: 26px 0;
+      font-size: 2.125rem;
+    }
+  }
+  @media (min-width: 1100px) {
+    .vending {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 56px;
+    }
+    .about-query {
+      margin: 0;
+    }
+    .portfolio {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 48px 56px;
+    }
+    .portfolio .text {
+      order: 1;
+    }
+    .tabs {
+      order: 2;
+      grid-column: 1 / -1;
+    }
+    dl {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .vyvent {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 56px;
+      align-items: center;
+    }
+  }
+</style>

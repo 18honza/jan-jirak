@@ -1,0 +1,30 @@
+---
+import { links } from '../data/links';
+---
+
+<footer class="on-ink">
+  <div class="wrap">
+    <nav aria-label="Footer">
+      <a class="link" href={links.github}>GitHub</a>
+      <a class="link" href="/privacy/">Privacy</a>
+      <a class="link" href="/legal/">Legal notice</a>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  footer {
+    background: var(--ink);
+    color: var(--white);
+    padding-block: 28px;
+    font-size: var(--small);
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 32px;
+  }
+  .link {
+    font-weight: 500;
+  }
+</style>

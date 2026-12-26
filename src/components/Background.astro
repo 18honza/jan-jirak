@@ -1,0 +1,176 @@
+---
+const experience = [
+  {
+    when: '2025-2026',
+    role: 'Co-founder and marketing director',
+    where: 'Marketing agency in Ostrava, now closed',
+    what: [
+      'I ran client engagements from scoping the requirements to reporting the results: performance advertising, social media management and web development.',
+      'I turned market and competitor analysis into recommendations, and used AI tools, including Claude Code, to speed up delivery.',
+    ],
+  },
+  {
+    when: '2023-present',
+    role: 'Operational and client-facing roles',
+    where: 'Ostrava region',
+    what: [
+      "Logistics and pop-up retail with Kilpi's event team at sporting events, and work in restaurants, bars and a hotel.",
+    ],
+  },
+  {
+    when: '2024',
+    role: 'Basic training, Czech Armed Forces',
+    where: 'One month',
+    what: [],
+  },
+];
+---
+
+<section id="experience" class="wrap beside" aria-labelledby="experience-title">
+  <h2 class="title" id="experience-title">Experience</h2>
+  <ol>
+    {
+      experience.map(({ when, role, where, what }) => (
+        <li>
+          <p class="when">{when.replace('-', '–')}</p>
+          <div>
+            <h3 class="entry">{role}</h3>
+            <p class="where">{where}</p>
+            {what.map((text) => (
+              <p>{text}</p>
+            ))}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="study">
+    <section aria-labelledby="education-title">
+      <h2 class="name" id="education-title">Education</h2>
+      <p class="when">2025–2028</p>
+      <h3 class="entry"><span lang="cs">Ostravská univerzita</span></h3>
+      <p class="where">University of Ostrava</p>
+      <p>
+        Bc. Applied Informatics (<span lang="cs">Aplikovaná informatika</span>). In progress, expected June 2028.
+      </p>
+      <p class="when">2021–2025</p>
+      <h3 class="entry"><span lang="cs">Střední škola informačních technologií, Ostrava</span></h3>
+      <p class="where">Secondary school of information technology</p>
+      <p>
+        Computer Networks (<span lang="cs">Počítačové sítě</span>), finished with the <span lang="cs">maturita</span>{' '}
+        (school-leaving exam). Foundations in Python, C# and web development.
+      </p>
+    </section>
+
+    <section aria-labelledby="certifications-title">
+      <h2 class="name" id="certifications-title">Certifications</h2>
+      <ul>
+        <li><b>Business Analyst in SQL Associate</b>DataCamp, in progress</li>
+        <li><b>Agents and Workflows</b>OpenAI Academy, July 2026</li>
+        <li><b>AI Fluency: Framework &amp; Foundations</b>Anthropic</li>
+        <li><b>Python 101 for Data Science</b>IBM / CognitiveClass.ai, February 2025</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="skills-title">
+      <h2 class="name" id="skills-title">Skills</h2>
+      <ul>
+        <li><b>SQL</b>Intermediate: joins, aggregation, subqueries</li>
+        <li><b>Excel data modelling</b></li>
+        <li><b>Python</b></li>
+        <li><b>Market and competitor analysis</b></li>
+        <li><b>AI tooling</b></li>
+        <li><b>Languages</b>Czech, native. English, professional working proficiency</li>
+      </ul>
+    </section>
+  </div>
+</section>
+
+<style>
+  #experience {
+    padding-block: var(--section);
+  }
+  .title {
+    margin-bottom: 56px;
+  }
+  ol {
+    padding: 0;
+    list-style: none;
+    border-bottom: 2px solid var(--ink);
+  }
+  ol > li {
+    display: grid;
+    gap: 10px;
+    padding-block: 28px 32px;
+    border-top: 2px solid var(--ink);
+  }
+  /* Dates are set like the price labels on the machine's rail. */
+  .when {
+    justify-self: start;
+    align-self: start;
+    width: fit-content;
+    padding: 0.4em 0.62em 0.44em;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--white);
+    font: 400 1.5rem/1 var(--display);
+    white-space: nowrap;
+  }
+  .where {
+    color: var(--muted-green);
+    font-weight: 500;
+  }
+  .where ~ p {
+    margin-top: 12px;
+  }
+
+  .study {
+    display: grid;
+    gap: 64px;
+    margin-top: 72px;
+  }
+  .study .name {
+    margin-bottom: 24px;
+    font-size: clamp(1.75rem, 1.5rem + 1vw, 2.375rem);
+  }
+  .study .when {
+    margin-bottom: 12px;
+    font-size: 1.125rem;
+  }
+  .study p + .when {
+    margin-top: 32px;
+  }
+  .study .entry {
+    font-size: 1.1875rem;
+  }
+  .study li + li {
+    margin-top: 16px;
+  }
+  .study b {
+    display: block;
+  }
+
+  @media (min-width: 700px) {
+    ol > li {
+      grid-template-columns: 232px 1fr;
+      gap: 32px;
+    }
+    ol .when {
+      justify-self: stretch;
+      width: auto;
+      font-size: 1.625rem;
+      text-align: center;
+    }
+    .study {
+      grid-template-columns: 1fr 1fr;
+      gap: 64px 48px;
+      margin-top: 96px;
+    }
+  }
+  @media (min-width: 1100px) {
+    .study {
+      grid-template-columns: 5fr 4fr 3fr;
+    }
+  }
+</style>

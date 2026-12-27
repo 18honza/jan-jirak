@@ -102,7 +102,7 @@ for (const [name, size] of Object.entries(windows)) {
 test('the rope stays whole and calms down after a violent pull', () => {
   const [{ chain }] = hang(plan(windows.desktop));
   const head = chain.things[2];
-  const home = { ...head.centre };
+  const home = { x: head.centre.x, y: head.centre.y };
   head.held = { x: 1400, y: 880 };
   for (let i = 0; i < 60; i++) chain.step(1 / 60);
   head.held = null;

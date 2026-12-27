@@ -20,11 +20,47 @@ export interface Point {
   y: number;
 }
 
-interface Particle extends Point {
-  px: number;
-  py: number;
-  /** One over its mass. */
-  w: number;
+/*
+  All points of a chain lie in one array: x, y, their last x and y, and one over the mass. The simulation works on the
+  numbers directly; a Particle is only a window on one point for everyone else.
+*/
+const SIZE = 5;
+const Y = 1;
+const PX = 2;
+const PY = 3;
+const W = 4;
+
+class Particle implements Point {
+  private readonly data: Float64Array;
+  readonly i: number;
+  constructor(data: Float64Array, i: number) {
+    this.data = data;
+    this.i = i;
+  }
+  get x() {
+    return this.data[this.i];
+  }
+  set x(value) {
+    this.data[this.i] = value;
+  }
+  get y() {
+    return this.data[this.i + Y];
+  }
+  set y(value) {
+    this.data[this.i + Y] = value;
+  }
+  get px() {
+    return this.data[this.i + PX];
+  }
+  set px(value) {
+    this.data[this.i + PX] = value;
+  }
+  get py() {
+    return this.data[this.i + PY];
+  }
+  set py(value) {
+    this.data[this.i + PY] = value;
+  }
 }
 
 export interface Hanging {
@@ -50,10 +86,11 @@ const BOUNCE_DRAG = 9;
 
 const BOUNCE = Math.exp(-BOUNCE_DRAG * STEP);
 
-const particle = (x: number, y: number, mass: number): Particle => ({ x, y, px: x, py: y, w: mass ? 1 / mass : 0 });
-
 export class Chain {
-  readonly nodes: Particle[] = [];
+  readonly nodes: Particle[];
+  private readonly data: Float64Array;
+  /** Where the points of the rope end in `data` and those of the things begin. */
+  private readonly end: number;
   readonly things: Hanging[];
   private readonly link: number;
   private rest = 0;
@@ -76,16 +113,24 @@ export class Chain {
     // It starts in the curve of an even load, which is close to where it will rest.
     const span = Math.hypot(ends[1].x - ends[0].x, ends[1].y - ends[0].y);
     const sag = span * Math.sqrt(Math.max(0, (length / span - 1) * 0.375));
-    for (let i = 0; i < count; i++) {
+    const hung = loads.reduce((sum, load) => sum + (load.spread ? 3 : 2), 0);
+    const data = (this.data = new Float64Array((count + hung) * SIZE));
+    let used = 0;
+    const particle = (x: number, y: number, mass: number) => {
+      const p = new Particle(data, used);
+      data.set([x, y, x, y, mass ? 1 / mass : 0], used);
+      used += SIZE;
+      return p;
+    };
+    this.nodes = Array.from({ length: count }, (_, i) => {
       const t = i / (count - 1);
-      this.nodes.push(
-        particle(
-          ends[0].x + (ends[1].x - ends[0].x) * t,
-          ends[0].y + (ends[1].y - ends[0].y) * t + 4 * sag * t * (1 - t),
-          i === 0 || (i === count - 1 && !loose) ? 0 : 0.3,
-        ),
+      return particle(
+        ends[0].x + (ends[1].x - ends[0].x) * t,
+        ends[0].y + (ends[1].y - ends[0].y) * t + 4 * sag * t * (1 - t),
+        i === 0 || (i === count - 1 && !loose) ? 0 : 0.3,
       );
-    }
+    });
+    this.end = used;
     this.things = loads.map((load) => {
       const thing: Hanging = {
         load,
@@ -102,7 +147,8 @@ export class Chain {
   /** The point of the rope at a distance from its left end. */
   on(at: number): Point {
     const s = Math.min(this.nodes.length - 1.0001, Math.max(0, at / this.link));
-    const [a, b] = [this.nodes[s | 0], this.nodes[(s | 0) + 1]];
+    const a = this.nodes[s | 0];
+    const b = this.nodes[(s | 0) + 1];
     const t = s - (s | 0);
     return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
   }
@@ -124,19 +170,21 @@ export class Chain {
 
   /** A hand passing at `x`, `y` drags along whatever is within reach. */
   brush(x: number, y: number, vx: number, vy: number, reach: number) {
-    for (const p of this.particles()) {
-      const share = 1 - Math.hypot(p.x - x, p.y - y) / reach;
+    const { data } = this;
+    for (let i = 0; i < data.length; i += SIZE) {
+      const share = 1 - Math.hypot(data[i] - x, data[i + Y] - y) / reach;
       if (share <= 0) continue;
-      p.px -= vx * share * STEP;
-      p.py -= vy * share * STEP;
+      data[i + PX] -= vx * share * STEP;
+      data[i + PY] -= vy * share * STEP;
     }
   }
 
   /** Moves everything without giving it speed. */
   private carry(dy: number) {
-    for (const p of this.particles()) {
-      p.y += dy;
-      p.py += dy;
+    const { data } = this;
+    for (let i = 0; i < data.length; i += SIZE) {
+      data[i + Y] += dy;
+      data[i + PY] += dy;
     }
   }
 
@@ -177,55 +225,55 @@ export class Chain {
     this.calm = 0;
   }
 
-  private *particles() {
-    yield* this.nodes;
-    for (const { clips, centre } of this.things) {
-      yield* clips;
-      yield centre;
-    }
-  }
-
-  private pins({ load }: Hanging) {
-    return load.spread ? [load.at - load.spread / 2, load.at + load.spread / 2] : [load.at];
+  /** The place on the rope of a thing's first or second carabiner. */
+  private pin({ at, spread }: Load, i: number) {
+    return at + (i - 0.5) * spread;
   }
 
   /** Hangs a thing straight under its place on the rope. */
-  private place(thing: Hanging) {
-    const { load, clips, centre } = thing;
-    this.pins(thing).forEach((at, i) => {
-      const r = this.on(at);
-      Object.assign(clips[i], { x: r.x, y: r.y + load.clip, px: r.x, py: r.y + load.clip });
-    });
-    const x = clips.reduce((sum, c) => sum + c.x, 0) / clips.length;
-    const y = clips[0].y + load.drop;
-    Object.assign(centre, { x, y, px: x, py: y });
+  private place({ load, clips, centre }: Hanging) {
+    let x = 0;
+    for (let i = 0; i < clips.length; i++) {
+      const on = this.on(this.pin(load, i));
+      clips[i].x = clips[i].px = on.x;
+      clips[i].y = clips[i].py = on.y + load.clip;
+      x += on.x / clips.length;
+    }
+    centre.x = centre.px = x;
+    centre.y = centre.py = clips[0].y + load.drop;
+  }
+
+  /** Moves one point on by its speed, and returns that speed. */
+  private move(i: number, drag: number) {
+    const { data } = this;
+    if (!data[i + W]) return 0;
+    let vx = (data[i] - data[i + PX]) / STEP;
+    let vy = (data[i + Y] - data[i + PY]) / STEP;
+    const speed = Math.sqrt(vx * vx + vy * vy);
+    // Drag stops growing at high speed, so a fast scroll makes things lean but never fly. The second part is the
+    // friction in the carabiners, which ends the last small swings.
+    const k = Math.exp((-drag / (1 + speed / 900) - 22 / (speed + 9) - this.calm) * STEP);
+    vx *= k;
+    vy = vy * k * (vy < 0 ? BOUNCE : 1) + GRAVITY * STEP;
+    data[i + PX] = data[i];
+    data[i + PY] = data[i + Y];
+    data[i] += vx * STEP;
+    data[i + Y] += vy * STEP;
+    return speed;
   }
 
   private substep() {
-    const { nodes, things } = this;
+    const { data, end, things, link } = this;
     let fastest = 0;
-    const move = (p: Particle, drag: number) => {
-      if (!p.w) return;
-      let vx = (p.x - p.px) / STEP;
-      let vy = (p.y - p.py) / STEP;
-      const speed = Math.hypot(vx, vy);
-      if (speed > fastest) fastest = speed;
-      // Drag stops growing at high speed, so a fast scroll makes things lean but never fly. The second part is the
-      // friction in the carabiners, which ends the last small swings.
-      const k = Math.exp((-drag / (1 + speed / 900) - 22 / (speed + 9) - this.calm) * STEP);
-      vx *= k;
-      vy = vy * k * (vy < 0 ? BOUNCE : 1) + GRAVITY * STEP;
-      p.px = p.x;
-      p.py = p.y;
-      p.x += vx * STEP;
-      p.y += vy * STEP;
-    };
-
-    for (const node of nodes) move(node, ROPE_DRAG);
+    for (let i = 0; i < end; i += SIZE) fastest = Math.max(fastest, this.move(i, ROPE_DRAG));
     const { lift } = this.drop;
     const [first, final] = this.ends;
-    Object.assign(nodes[0], { x: first.x, y: first.y - lift });
-    if (!this.loose) Object.assign(nodes[nodes.length - 1], { x: final.x, y: final.y - lift });
+    data[0] = first.x;
+    data[Y] = first.y - lift;
+    if (!this.loose) {
+      data[end - SIZE] = final.x;
+      data[end - SIZE + Y] = final.y - lift;
+    }
 
     for (const thing of things) {
       const { at, spread } = thing.load;
@@ -234,8 +282,8 @@ export class Chain {
         this.place(thing);
         continue;
       }
-      for (const clip of thing.clips) move(clip, LOAD_DRAG);
-      move(thing.centre, LOAD_DRAG);
+      for (const clip of thing.clips) fastest = Math.max(fastest, this.move(clip.i, LOAD_DRAG));
+      fastest = Math.max(fastest, this.move(thing.centre.i, LOAD_DRAG));
       if (thing.held) {
         thing.centre.x += (thing.held.x - thing.centre.x) * 0.06;
         thing.centre.y += (thing.held.y - thing.centre.y) * 0.06;
@@ -243,56 +291,66 @@ export class Chain {
     }
 
     for (let n = 0; n < ITERATIONS; n++) {
-      for (let i = 1; i < nodes.length; i++) this.join(nodes[i - 1], nodes[i], this.link, true);
-      for (const thing of things) {
-        if (!thing.present) continue;
-        const { load, clips, centre } = thing;
-        this.pins(thing).forEach((at, i) => this.hook(at, clips[i], load.clip));
-        if (load.spread) {
-          this.join(clips[0], clips[1], load.spread);
-          const side = Math.hypot(load.spread / 2, load.drop);
-          for (const clip of clips) this.join(clip, centre, side);
-        } else this.join(clips[0], centre, load.drop);
+      for (let i = SIZE; i < end; i += SIZE) this.join(i - SIZE, i, link, true);
+      for (const { present, load, clips, centre } of things) {
+        if (!present) continue;
+        const { spread, drop } = load;
+        if (spread) {
+          this.hook(this.pin(load, 0), clips[0].i, load.clip);
+          this.hook(this.pin(load, 1), clips[1].i, load.clip);
+          this.join(clips[0].i, clips[1].i, spread, false);
+          const side = Math.sqrt((spread / 2) ** 2 + drop ** 2);
+          this.join(clips[0].i, centre.i, side, false);
+          this.join(clips[1].i, centre.i, side, false);
+        } else {
+          this.hook(load.at, clips[0].i, load.clip);
+          this.join(clips[0].i, centre.i, drop, false);
+        }
       }
     }
     return fastest;
   }
 
   /** Keeps two points a fixed length apart; a rope only pulls, it never pushes. */
-  private join(a: Particle, b: Particle, length: number, pullOnly = false) {
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
-    const d = Math.hypot(dx, dy) || 1e-6;
+  private join(a: number, b: number, length: number, pullOnly: boolean) {
+    const { data } = this;
+    const dx = data[b] - data[a];
+    const dy = data[b + Y] - data[a + Y];
+    const d = Math.sqrt(dx * dx + dy * dy) || 1e-6;
     if (pullOnly && d < length) return;
-    const k = (d - length) / d / (a.w + b.w || 1);
-    a.x += dx * k * a.w;
-    a.y += dy * k * a.w;
-    b.x -= dx * k * b.w;
-    b.y -= dy * k * b.w;
+    const k = (d - length) / d / (data[a + W] + data[b + W] || 1);
+    data[a] += dx * k * data[a + W];
+    data[a + Y] += dy * k * data[a + W];
+    data[b] -= dx * k * data[b + W];
+    data[b + Y] -= dy * k * data[b + W];
   }
 
   /** Keeps a carabiner's bottom at its length from a place between two points of the rope. */
-  private hook(at: number, p: Particle, length: number) {
+  private hook(at: number, p: number, length: number) {
+    const { data } = this;
     const s = Math.min(this.nodes.length - 1.0001, Math.max(0, at / this.link));
-    const a = this.nodes[s | 0];
-    const b = this.nodes[(s | 0) + 1];
-    const t = s - (s | 0);
-    const [ta, tb] = [1 - t, t];
-    const dx = p.x - (a.x * ta + b.x * tb);
-    let dy = p.y - (a.y * ta + b.y * tb);
+    const a = (s | 0) * SIZE;
+    const b = a + SIZE;
+    const tb = s - (s | 0);
+    const ta = 1 - tb;
+    const dx = data[p] - (data[a] * ta + data[b] * tb);
+    let dy = data[p + Y] - (data[a + Y] * ta + data[b + Y] * tb);
     // A hard swing must not leave a carabiner standing on top of the rope, or stuck lying beside it.
     const under = length * 0.1;
     if (dy < 0) {
-      p.y = p.py = p.y - dy + under;
+      data[p + Y] = data[p + PY] = data[p + Y] - dy + under;
       dy = under;
     }
-    const d = Math.hypot(dx, dy) || 1e-6;
-    const k = (d - length) / d / (a.w * ta * ta + b.w * tb * tb + p.w);
-    a.x += dx * k * a.w * ta;
-    a.y += dy * k * a.w * ta;
-    b.x += dx * k * b.w * tb;
-    b.y += dy * k * b.w * tb;
-    p.x -= dx * k * p.w;
-    p.y -= dy * k * p.w;
+    const d = Math.sqrt(dx * dx + dy * dy) || 1e-6;
+    const wa = data[a + W] * ta;
+    const wb = data[b + W] * tb;
+    const wp = data[p + W];
+    const k = (d - length) / d / (wa * ta + wb * tb + wp);
+    data[a] += dx * k * wa;
+    data[a + Y] += dy * k * wa;
+    data[b] += dx * k * wb;
+    data[b + Y] += dy * k * wb;
+    data[p] -= dx * k * wp;
+    data[p + Y] -= dy * k * wp;
   }
 }

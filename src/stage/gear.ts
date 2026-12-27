@@ -17,7 +17,7 @@ import bootModel from '../assets/stage/boot.glb?url';
 import helmetColor from '../assets/stage/helmet-color.webp?url';
 import helmetModel from '../assets/stage/helmet.glb?url';
 import type { Point } from './chain.ts';
-import { type Charm, charm, fit, knot, line, model, picture, ring, shadows, shape, steel, tube, v } from './objects';
+import { type Charm, charm, fit, knot, line, merge, model, picture, ring, shadows, shape, steel, tube, v } from './objects';
 import { Rope } from './rope';
 
 /** Height the boot and the helmet are modelled at. */
@@ -95,6 +95,7 @@ export function bolt(depth: number) {
   const ear = shadows(new Mesh(new TubeGeometry(new CatmullRomCurve3([v(0, -0.1, 0.02), v(-0.09, -0.19, 0.5 * depth), v(-0.07, -0.3, 0.86 * depth), v(0, -0.35, depth), v(0.07, -0.3, 0.86 * depth), v(0.09, -0.19, 0.5 * depth), v(0, -0.1, 0.02)]), 48, 0.026, 10), hanger));
   const face = new Group();
   face.add(plate, nut, stud, ear);
+  merge(face, [hanger, steel]);
   face.position.z = -depth;
   group.add(face);
   return group;

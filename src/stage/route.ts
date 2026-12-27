@@ -62,6 +62,8 @@ export async function start(box: HTMLElement, onLost: () => void) {
   let knot: ReturnType<typeof figureEight>;
   let radius = 0;
   let knotLength = 0;
+  /** The middle of every row. */
+  let middles: number[] = [];
   let clearAll = () => {};
 
   function build() {
@@ -75,6 +77,7 @@ export async function start(box: HTMLElement, onLost: () => void) {
 
     const top = box.getBoundingClientRect().top;
     const tops = rows.map((row) => Math.round(row.getBoundingClientRect().top - top)) as [number, number, number];
+    middles = rows.map((row) => row.offsetTop + row.offsetHeight / 2);
     const plan = route(w, tops);
     ({ radius } = plan);
     const unit = w / 100;
@@ -143,11 +146,14 @@ export async function start(box: HTMLElement, onLost: () => void) {
   let lastScroll = scrollY;
   let pointer: (Point & { t: number }) | null = null;
   let grabbed: Piece | null = null;
+  let hot: ThingId | null = null;
 
-  /** Upper edge of the window on this part of the page. */
-  const above = () => scrollY - box.offsetTop;
+  /** Middle of the window on this part of the page. It is read once a frame, before anything on the page changes. */
+  let middle = 0;
   const place = () => {
-    top = Math.round(clamp(above() - h * ABOVE, 0, tall - high));
+    const above = scrollY - box.offsetTop;
+    middle = above + h / 2;
+    top = Math.round(clamp(above - h * ABOVE, 0, tall - high));
     canvas.style.transform = `translateY(${top}px)`;
     view.look(top);
   };
@@ -155,11 +161,10 @@ export async function start(box: HTMLElement, onLost: () => void) {
 
   function turnPieces(dt: number) {
     let busy = 0;
-    const middle = above() + h / 2;
-    for (const { model, thing, turn, handle } of pieces) {
+    for (const { id, model, thing, turn } of pieces) {
       const away = clamp((thing.centre.y - middle) / h, -1, 1);
       let target = model.yaw + away * 0.75 + clamp(speed * 0.00022, -0.5, 0.5);
-      if (pointer) target += clamp((pointer.x - thing.centre.x) / w, -0.6, 0.6) * (handle.matches(':hover') ? 0.9 : 0.5);
+      if (pointer) target += clamp((pointer.x - thing.centre.x) / w, -0.6, 0.6) * (hot === id ? 0.9 : 0.5);
       busy = Math.max(busy, turn.step(target, dt, 60, 9));
       model.turn.rotation.y = turn.angle;
     }
@@ -167,11 +172,10 @@ export async function start(box: HTMLElement, onLost: () => void) {
   }
 
   function pose() {
-    const straight = () => 0;
     for (const { id, line, chain, thing, rope, body, carabiner, turn, press, model, handle } of pieces) {
       const { clips, centre } = thing;
       const link = chain.length / (chain.nodes.length - 1);
-      rope?.update(chain.nodes, link, 0, straight);
+      rope?.update(chain.nodes, link, 0);
       let on = chain.on(line.load.at);
       if (id === 'phone') {
         // Knot and carabiner are stiff, so they point the same way.
@@ -190,15 +194,13 @@ export async function start(box: HTMLElement, onLost: () => void) {
     }
     const nodes = joined();
     const length = spans.reduce((sum, chain) => sum + chain.length, pieces[2].chain.length);
-    long.update(nodes, length / (nodes.length - 1), 0, straight);
+    long.update(nodes, length / (nodes.length - 1), 0);
   }
 
   /** The giant words drift a little against the page and rest where the still page has them. */
   function drift() {
-    const middle = above() + h / 2;
     words.forEach((word, i) => {
-      const row = rows[i];
-      const away = clamp((row.offsetTop + row.offsetHeight / 2 - middle) / h, -1, 1);
+      const away = clamp((middles[i] - middle) / h, -1, 1);
       word.style.transform = `translateX(${(away * (i % 2 ? 6 : -6)).toFixed(2)}vw)`;
     });
   }
@@ -208,7 +210,8 @@ export async function start(box: HTMLElement, onLost: () => void) {
   let near = true;
   function tick(now: number) {
     request = 0;
-    const dt = last ? Math.min((now - last) / 1000, 1 / 24) : 1 / 60;
+    const real = last ? (now - last) / 1000 : 0;
+    const dt = Math.min(real || 1 / 60, 1 / 24);
     last = now;
     speed += ((scrollY - lastScroll) / dt - speed) * (1 - Math.exp(-dt * 9));
     lastScroll = scrollY;
@@ -227,7 +230,7 @@ export async function start(box: HTMLElement, onLost: () => void) {
     const turning = turnPieces(dt);
     pose();
     drift();
-    view.render();
+    view.render(real);
     if (grabbed || pressing || moving > 5 || turning > 0.004 || Math.abs(speed) > 2) wake();
     else last = 0;
   }
@@ -240,7 +243,7 @@ export async function start(box: HTMLElement, onLost: () => void) {
   turnPieces(0);
   pose();
   drift();
-  await view.compile();
+  await view.prepare();
   view.render();
   box.dataset.ready = '';
   wake();
@@ -297,6 +300,8 @@ export async function start(box: HTMLElement, onLost: () => void) {
     });
   }
   for (const id of thingIds) {
+    handles[id].addEventListener('pointerenter', () => (hot = id));
+    handles[id].addEventListener('pointerleave', () => (hot = null));
     const piece = () => pieces[thingIds.indexOf(id)];
     draggable(handles[id], {
       thing: () => piece().thing,

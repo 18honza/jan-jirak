@@ -140,7 +140,7 @@ Square cuts. Prints have sharp corners, controls 3px. No pills, cards or glass. 
 
 ## Motion
 
-On the way down, boot, helmet and phone turn a little with the scroll and towards the mouse, the giant words drift sideways, and a fast scroll sets things swinging. When nothing moves, nothing is drawn.
+On the way down, boot, helmet and phone turn a little with the scroll and towards the mouse, the giant words drift sideways, and a fast scroll sets things swinging. When nothing moves, nothing is drawn. Where the graphics card cannot keep up, the rope and the things are drawn with fewer pixels.
 
 Scrolling pulls the opened rope a little to the right through its picture. This is CSS only; with reduced motion, or in a browser without scroll-driven animations, the picture stands still.
 

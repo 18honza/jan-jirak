@@ -111,7 +111,11 @@ export async function start(stage: HTMLElement, onLost: () => void) {
           model.hang(hung.load.drop / layout.scale - things[hung.id].height / 2);
           body.add(model.turn);
           turn.angle = model.yaw;
-          piece.charm = { id: hung.id, model, link: linkOf(hung.id) };
+          const link = linkOf(hung.id);
+          const { width, height } = things[hung.id];
+          link.style.width = `${Math.max(44, width * layout.scale)}px`;
+          link.style.height = `${height * layout.scale}px`;
+          piece.charm = { id: hung.id, model, link };
         } else {
           const model = prints[index];
           body.add(model.turn);
@@ -214,12 +218,7 @@ export async function start(stage: HTMLElement, onLost: () => void) {
         ? -Math.atan2(clips[1].y - clips[0].y, clips[1].x - clips[0].x)
         : Math.atan2(centre.x - middle.x, centre.y - middle.y);
       if (charm) {
-        const { width, height } = things[charm.id];
-        const s = layout.scale;
-        const { style } = charm.link;
-        style.width = `${Math.max(44, width * s)}px`;
-        style.height = `${height * s}px`;
-        style.transform = `translate(${centre.x.toFixed(1)}px, ${centre.y.toFixed(1)}px) translate(-50%, -50%) rotate(${(-body.rotation.z).toFixed(3)}rad)`;
+        charm.link.style.transform = `translate(${centre.x.toFixed(1)}px, ${centre.y.toFixed(1)}px) translate(-50%, -50%) rotate(${(-body.rotation.z).toFixed(3)}rad)`;
       }
     }
   }
@@ -251,7 +250,8 @@ export async function start(stage: HTMLElement, onLost: () => void) {
   let near = true;
   function tick(now: number) {
     request = 0;
-    const dt = last ? Math.min((now - last) / 1000, 1 / 24) : 1 / 60;
+    const real = last ? (now - last) / 1000 : 0;
+    const dt = Math.min(real || 1 / 60, 1 / 24);
     last = now;
     const target = wanted();
     const before = pulled;
@@ -265,7 +265,7 @@ export async function start(stage: HTMLElement, onLost: () => void) {
     const moving = Math.max(...chains.map((chain) => chain.step(dt)));
     pose();
     words();
-    view.render();
+    view.render(real);
     if (grabbed || pressing || pulled !== target || moving > 5 || turning > 0.004 || Math.abs(speed) > 2) wake();
     else last = 0;
   }
@@ -274,7 +274,7 @@ export async function start(stage: HTMLElement, onLost: () => void) {
   }
 
   build();
-  await view.compile();
+  await view.prepare();
   // Whoever already sees the still picture of the rope gets this one in its place; for the others it drops in.
   const waited = 'preview' in stage.dataset;
   if (!waited && scrollY < h * 0.4) chains.forEach((chain, i) => chain.dropIn(h * (0.95 + i * 0.2)));
@@ -292,7 +292,7 @@ export async function start(stage: HTMLElement, onLost: () => void) {
     const set = layout.print.width < SMALL ? SMALL_PICTURES : PICTURES;
     if (set === shown) return;
     shown = set;
-    set.forEach((url, i) => void prints[i].show(url).then(wake));
+    set.forEach((url, i) => void prints[i].show(url, view.upload).then(wake));
   }
   // They wait until the first screen is ready.
   picture();

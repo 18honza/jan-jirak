@@ -7,6 +7,7 @@ import {
   CatmullRomCurve3,
   Color,
   CylinderGeometry,
+  DataTexture,
   DoubleSide,
   ExtrudeGeometry,
   Float32BufferAttribute,
@@ -15,6 +16,7 @@ import {
   LinearMipmapLinearFilter,
   Mesh,
   MeshBasicMaterial,
+  MeshDepthMaterial,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
   type Object3D,
@@ -25,8 +27,7 @@ import {
   Shape,
   ShapeGeometry,
   SRGBColorSpace,
-  type Texture,
-  TextureLoader,
+  Texture,
   TorusGeometry,
   TorusKnotGeometry,
   TubeGeometry,
@@ -35,6 +36,7 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import axeColor from '../assets/stage/axe-color.webp?url';
 import axeNormal from '../assets/stage/axe-normal.webp?url';
 import axeOrm from '../assets/stage/axe-orm.webp?url';
@@ -69,12 +71,22 @@ const CARABINER_HEIGHT = 1.898;
 export const PRINT_WIDTH = 760;
 
 const gltf = new GLTFLoader();
-const images = new TextureLoader();
 
+/** Loads a picture and unpacks it away from the main thread, so the page keeps moving meanwhile. */
 export async function picture(url: string, { colour = true, model = false } = {}) {
-  const texture = await images.loadAsync(url);
+  const answer = await fetch(url);
+  if (!answer.ok) throw new Error(`${url}: ${answer.status}`);
+  const bitmap = await createImageBitmap(await answer.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  const texture = new Texture(bitmap);
+  texture.onUpdate = () => bitmap.close();
+  texture.needsUpdate = true;
   if (colour) texture.colorSpace = SRGBColorSpace;
-  texture.flipY = !model;
+  // A bitmap cannot be turned over while it is sent to the graphics card, so the material reads it upside down.
+  texture.flipY = false;
+  if (!model) {
+    texture.repeat.y = -1;
+    texture.offset.y = 1;
+  }
   texture.anisotropy = 8;
   texture.minFilter = LinearMipmapLinearFilter;
   texture.magFilter = LinearFilter;
@@ -158,6 +170,22 @@ export function knot(y: number, size = 1) {
   return mesh;
 }
 
+/** Joins the parts of a group that share one of these materials into one mesh each, so there is less to draw. */
+export function merge(group: Group, materials: MeshStandardMaterial[]) {
+  group.updateMatrixWorld(true);
+  const back = group.matrixWorld.clone().invert();
+  for (const material of materials) {
+    const parts: Mesh[] = [];
+    group.traverse((o) => {
+      if (o instanceof Mesh && o.material === material) parts.push(o);
+    });
+    if (parts.length < 2) continue;
+    const joined = mergeGeometries(parts.map((o) => o.geometry.clone().applyMatrix4(back.clone().multiply(o.matrixWorld))));
+    for (const o of parts) o.removeFromParent();
+    group.add(shadows(new Mesh(joined, material)));
+  }
+}
+
 /** Scales a model to a height or width and puts its box under the origin. */
 export function fit(object: Object3D, size: { width?: number; height?: number }) {
   const holder = new Group();
@@ -189,7 +217,11 @@ export function charm(item: Group, attach: number, yaw: number): Charm {
   loop.position.y = 3.4;
   loop.rotation.y = 0.5;
   loop.scale.y = 1.35;
-  turn.add(cord, loop, knot(-9), item);
+  const top = new Group();
+  top.add(loop, knot(-9));
+  merge(top, [line]);
+  merge(item, [line, steel]);
+  turn.add(cord, top, item);
   return {
     turn,
     yaw,
@@ -371,6 +403,10 @@ export async function loadCharms(): Promise<Record<CharmId, Charm>> {
   return { laptop: all[0], axe: all[1], head: all[2], phone: all[3], clipboard: all[4] };
 }
 
+const blank = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+blank.colorSpace = SRGBColorSpace;
+blank.needsUpdate = true;
+
 /** A thick sheet, `PRINT_WIDTH` wide, with the middle of its two eyelets at the origin. Morph target 0 curls it more. */
 export function makePrint() {
   const [w, h] = [PRINT_WIDTH, PRINT_WIDTH * PRINT_RATIO];
@@ -398,8 +434,13 @@ export function makePrint() {
     clearcoatRoughness: 0.25,
     emissive: '#ffffff',
     emissiveIntensity: 0,
+    // Stands in until the picture is there: a material that gets its first picture later has to be compiled again.
+    map: blank,
+    emissiveMap: blank,
   });
   const mesh = shadows(new Mesh(sheet, [paper, paper, paper, paper, front, paper]));
+  // The shadow material the other things share would be set up again for every sheet in every frame.
+  mesh.customDepthMaterial = new MeshDepthMaterial();
   const turn = new Group();
   turn.add(mesh);
   let wanted = '';
@@ -408,14 +449,14 @@ export function makePrint() {
     curl(amount: number) {
       mesh.morphTargetInfluences![0] = amount;
     },
-    async show(url: string) {
+    async show(url: string, upload: (texture: Texture) => void) {
       wanted = url;
       const map = await picture(url);
       if (wanted !== url) return map.dispose();
-      front.map?.dispose();
+      upload(map);
+      if (front.map !== blank) front.map!.dispose();
       front.map = front.emissiveMap = map;
       front.emissiveIntensity = 0.5;
-      front.needsUpdate = true;
     },
   };
 }

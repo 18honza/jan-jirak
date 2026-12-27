@@ -497,8 +497,13 @@
         animation: vanish 300ms 300ms ease both;
       }
     }
-    .giant {
+    .giant,
+    .charms a {
       will-change: transform;
+    }
+    .intro,
+    .passage article {
+      will-change: transform, opacity;
     }
     .intro {
       position: absolute;

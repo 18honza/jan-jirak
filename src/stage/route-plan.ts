@@ -32,7 +32,7 @@ interface Sizes {
 const wide: Sizes = {
   radius: 0.52,
   carabiner: 7.6,
-  boot: { rope: [[-14, 1], [114, 9.5]], x: 64, cord: 5.4, height: 29 },
+  boot: { rope: [[-14, 1], [114, 9.5]], x: 64, cord: 4.6, height: 28 },
   helmet: { rope: [[-14, 10], [114, 1]], x: 26, cord: 6.5, height: 25 },
   bolts: [[-14, 14], [5, 19.5], [17, 9], [27, 14.5], [39.5, 3.5], [49, 21], [60.5, 11.5], [69, 16.5], [80, 6]],
   end: { rope: 23, knot: 9.6, carabiner: 7.6, cord: 3, height: 28 },

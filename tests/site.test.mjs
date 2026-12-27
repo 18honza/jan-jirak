@@ -88,6 +88,9 @@ test('the facts read as written, with no words run together', () => {
     'AI-assisted: daily research runs through Claude Code.',
     'Sample data. Claude was my tutor and helped draft the write-up.',
     'Mock data. It is not a live product.',
+    "The photos and printed work on it are the studio's.",
+    'Prototype with mock data, not a live product.',
+    'Agents from OpenAI and Anthropic, on one rope.',
   ]) {
     assert.ok(text.includes(words), words);
   }
@@ -106,9 +109,20 @@ test('without scripts the first screen is a heading and five labelled links', ()
   ]);
 });
 
-test('without scripts every project has a name, a described picture and its repository', () => {
+test('the first screen says who Jan is once, in the bubble, with the two actions under it', () => {
+  const frame = read(plain, 'index.html').match(/data-frame[\s\S]*?class="passage"/)[0];
+  const [, bubble] = frame.match(/<div class="hello" data-hello[^>]*>([\s\S]*?)<div class="scene"/);
+  assert.match(bubble, />Hi, I(?:'|&#39;)m Jan\.</);
+  assert.match(bubble.replace(/<[^>]+>/g, ''), /looking for my first full job as a business or data analyst\./);
+  const [, intro] = frame.match(/data-intro[^>]*>([\s\S]*)/);
+  assert.doesNotMatch(intro, /<p/);
+  assert.deepEqual([...intro.matchAll(/<a[^>]*>([^<]+)</g)].map((m) => m[1]), ['Email Jan', 'Download CV']);
+});
+
+test('without scripts every project has a name, a described picture and its link', () => {
   const projects = [...read(plain, 'index.html').matchAll(/<article data-project[\s\S]*?<\/article>/g)].map((m) => m[0]);
   const expected = [
+    ['Magdon Design', 'https://magdon.cz'],
     ['Portfolio Command Center', 'https://github.com/18honza/Portfolio'],
     ['Vending machine database', 'https://github.com/18honza/Vending-Machine-Business-Database'],
     ['Vyvent', 'https://github.com/18honza/vyvent'],
@@ -124,7 +138,7 @@ test('without scripts every project has a name, a described picture and its repo
 test('where the rope moves, the pictures of the projects load nothing new but keep their descriptions', () => {
   const html = read(plain, 'index.html');
   const sources = [...html.matchAll(/<source[^>]*data-moving[^>]*>/g)].map(([tag]) => tag);
-  assert.equal(sources.length, 3);
+  assert.equal(sources.length, 4);
   for (const tag of sources) {
     const [, file] = tag.match(/srcset="([^"]+)"/);
     assert.ok(css.includes(file), `${file} is the background the page already has`);
@@ -138,9 +152,20 @@ test('where the rope moves, the pictures of the projects load nothing new but ke
 test('the skills take three rows, and the way to write or read on follows them', () => {
   const skills = read(plain, 'index.html').match(/id="skills-title"[\s\S]*?<\/section>/)[0];
   assert.deepEqual([...skills.matchAll(/<b[^>]*>([^<]+)</g)].map((m) => m[1]), ['SQL', 'Also', 'Languages']);
-  assert.match(skills, /Excel data modelling, Python, market and competitor analysis, AI tooling/);
+  assert.match(skills, /Excel data modelling, Python, market and competitor analysis, AI tooling, websites and apps/);
   assert.match(skills, /class="button"[^>]*href="mailto:honzajirak18@gmail\.com"[^>]*>Email Jan</);
   assert.match(skills, /class="link"[^>]*href="\/cv\/Jan-Jirak-CV\.pdf"[^>]*download[^>]*>Download CV</);
+});
+
+test('the part for websites and apps follows the projects, with a way to write or call', () => {
+  const html = read(plain, 'index.html');
+  assert.ok(html.lastIndexOf('data-project') < html.indexOf('id="build"'));
+  assert.ok(html.indexOf('id="build"') < html.indexOf('id="about"'));
+  const build = html.match(/<section id="build"[\s\S]*?<\/section>/)[0];
+  assert.deepEqual([...build.matchAll(/<h3 class="name"[^>]*>([^<]+)</g)].map((m) => m[1]), ['Websites', 'Web apps', 'Mobile and desktop apps']);
+  assert.match(build, /href="https:\/\/magdon\.cz"/);
+  assert.match(build, /class="button"[^>]*href="mailto:honzajirak18@gmail\.com\?subject=[^" ]+"/);
+  assert.match(build, /href="tel:\+420730811665"/);
 });
 
 test('without scripts the interests, the experience and the contact details are all there', () => {
@@ -159,11 +184,14 @@ test('without scripts the interests, the experience and the contact details are 
 
 test('what a visitor downloads stays small: 2.5 MB for the first screen, 1.5 MB more for the rest', () => {
   const all = ['.glb', '.js', '.webp', '.woff2'].flatMap((end) => files(plain, end));
-  // Still pictures are only loaded where the rope cannot move, on the 404 page or, for the About rope, on the way down.
-  const still = /(rope|route)-(wide|phone|low|short)|loose/;
-  const later = /boot|helmet|about-/;
+  // Still pictures are only loaded where the rope cannot move, on the 404 page or, for the opened rope, on the way down.
+  const still = /(rope|route)-(wide|phone|low|side|short)|loose/;
+  // So are the copies of the project pictures in the list, which stand aside where the rope moves (data-moving).
+  const list = [...read(plain, 'index.html').matchAll(/<picture[^>]*><source[^>]*data-moving[\s\S]*?<img[^>]*src="\/([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(list.length, 4);
+  const later = /boot|helmet|build-/;
   const size = (list) => list.reduce((sum, file) => sum + readFileSync(join(plain, file)).length, 0);
-  const moving = all.filter((file) => !still.test(file));
+  const moving = all.filter((file) => !still.test(file) && !list.includes(file));
   const first = size(moving.filter((file) => !later.test(file)));
   const rest = size(moving.filter((file) => later.test(file)));
   assert.equal(files(plain, '.glb').length, 7);

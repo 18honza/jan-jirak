@@ -13,7 +13,7 @@ Delegated: Astro (static output) with TypeScript, plus three.js where 3D is need
 Recruiters and hiring managers in Czechia (inferred: often in Ostrava, Brno, Prague, or remote) filling junior business analyst and data analyst roles. They arrive from a CV, LinkedIn or an application email, often on a phone or between other candidates, and decide within a minute whether to invite Jan to talk. Secondary (inferred): analysts and developers on the hiring team who open the projects.
 
 ## Product Purpose
-Jan Jirák is 20, studies applied informatics in Ostrava and wants his first full job as a business or data analyst. The site must make him memorable and credible, then make it easy to email him, call him, open his LinkedIn, or download his CV. Success is an interview invitation.
+Jan Jirák is 20, studies applied informatics in Ostrava and wants his first full job as a business or data analyst. The site must make him memorable and credible, then make it easy to email him, call him, open his LinkedIn, or download his CV. Success is an interview invitation. Secondary (Jan, 27 December 2026): it should also bring paid website and app projects.
 
 ## Positioning
 A computer science student who has already run client work in his own agency, and who practises analysis on questions he actually cares about: his own investments and a vending machine business he is exploring with a friend.
@@ -24,7 +24,7 @@ A computer science student who has already run client work in his own agency, an
 - No contact form, no accounts, no cookies, no server code.
 - Cloudflare Web Analytics, cookie-free, enabled later by one token setting. Until then no analytics script loads.
 - Fonts and all assets self-hosted. No third-party requests except the optional analytics.
-- Pages: home, privacy notice, legal notice, 404. Jan has no trade licence (IČO), so he is a private person and offers no services here.
+- Pages: home, privacy notice, legal notice, 404. Jan has no trade licence (IČO), so he is a private person. He builds websites, web apps, mobile apps and desktop apps, and is open to projects. Do not call him a company or freelancer with a licence, and do not state prices, terms or guarantees. The analyst role stays the main message.
 - Playful, but the key facts (who, what role he wants, where, how to contact him) must be readable within seconds.
 
 ## Facts (only these may be used)
@@ -45,6 +45,17 @@ A computer science student who has already run client work in his own agency, an
    - Average price / cost (CZK): Ghost 55/32.5, Celsius 50/29.9, Prime 55/33, Nocco 48/28.5, Reign 58/35, Gorilla 42/24.9.
 2. **Portfolio Command Center** (2026). https://github.com/18honza/Portfolio. Local Python dashboard for a Trading212 account in CZK. Streamlit, pandas, cvxpy, plotly, yfinance. Six tabs: overview, positions and signals, orders and history, plays and research, optimizer (efficient frontier, max-Sharpe and min-volatility portfolios), risk (VaR, CVaR, beta, Sortino, correlations, drawdown, concentration). Recommendations only: it never places an order. AI-assisted: daily research runs through Claude Code. Never show returns or holdings.
 3. **Vyvent** (2026). https://github.com/18honza/vyvent. Prototype of a Czech event ticket marketplace. React, TypeScript, Vite, Tailwind. Catalogue, event detail, checkout, sign-up screens. Runs on mock data; not a live product, and the site must say so.
+
+4. **Magdon Design** (finished 26 December 2026). https://magdon.cz, live. Website of Magdon Design, a graphic design, photo and video studio in Ostrava, founded 2009. Czech. Jan did all of the website work. The owner agreed to the name and screenshots being shown. Not made with Jan's own agent workflow, so never say or imply it was. Whether it was paid is unknown: do not state it. The studio's photos and printed work shown on it are the studio's, not Jan's.
+
+### Building with AI agents
+- Jan made his own custom skill and a workflow that orchestrates several subagents from more than one AI company (OpenAI and Anthropic). This site was built with it.
+- He wants people to think "wow", in a professional tone. Never explain how it works: no roles, steps, levels, checks, skill name, file names or diagram that gives the structure away.
+- Mobile and desktop apps: he builds them, but no finished one exists to show. Vyvent (prototype) and Portfolio Command Center (local dashboard) are the only apps on hand.
+
+### His gear
+- Boots he wears: La Sportiva Aequilibrium ST GTX.
+- Motorsport favourite: Charles Leclerc's helmet, a recent season. Jan was told that sponsor logos are other companies' trademarks and chose to include them.
 
 ## Brand Commitments
 - Name: Jan Jirák.

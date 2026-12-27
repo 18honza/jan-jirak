@@ -1,6 +1,4 @@
 ---
-import ropePhone from '../assets/stills/about-phone.webp';
-import ropeWide from '../assets/stills/about-wide.webp';
 import { links, mailto } from '../data/links';
 
 const experience = [
@@ -37,10 +35,6 @@ const experience = [
       I've already run client work in a marketing agency I <span>co-founded</span>. Now I want to do the analysis full
       time.
     </p>
-    <picture>
-      <source media="(max-width: 1099px)" srcset={ropePhone.src} width={ropePhone.width} height={ropePhone.height} />
-      <img src={ropeWide.src} width={ropeWide.width} height={ropeWide.height} alt="" loading="lazy" />
-    </picture>
 
     <section aria-labelledby="experience-title">
       <h3 class="name" id="experience-title">Experience</h3>
@@ -103,7 +97,7 @@ const experience = [
       <h3 class="name" id="skills-title">Skills</h3>
       <ul>
         <li><b>SQL</b><span>Intermediate: joins, aggregation, subqueries</span></li>
-        <li><b>Also</b><span>Excel data modelling, Python, market and competitor analysis, AI tooling</span></li>
+        <li><b>Also</b><span>Excel data modelling, Python, market and competitor analysis, AI tooling, websites and apps</span></li>
         <li><b>Languages</b><span>Czech, native. English, professional working proficiency</span></li>
       </ul>
       <div class="actions">
@@ -118,7 +112,8 @@ const experience = [
   .on-grey {
     position: relative;
     overflow: clip;
-    padding-block: var(--section);
+    /* The rope from the part above crosses the page here, before the words. Its picture belongs to Build.astro. */
+    padding-block: calc(51% + 40px) var(--section);
   }
   .statement {
     max-width: 21ch;
@@ -131,22 +126,8 @@ const experience = [
   .statement span {
     white-space: nowrap;
   }
-  /* The rope lies across the page between the two parts, or down the right margin where there is one. */
-  picture {
-    display: block;
-    margin: 40px calc(-1 * var(--side)) 24px;
-    pointer-events: none;
-  }
-  img {
-    width: 100%;
-    height: auto;
-  }
-
   section section {
-    padding-block: 32px 0;
-  }
-  section section + section {
-    margin-top: 64px;
+    margin-top: 96px;
   }
   section section .name {
     margin-bottom: 20px;
@@ -176,6 +157,9 @@ const experience = [
   }
 
   @media (min-width: 700px) {
+    .on-grey {
+      padding-top: calc(36% + 16px);
+    }
     li {
       grid-template-columns: 9.5rem 1fr;
       padding-block: 24px 28px;
@@ -186,24 +170,19 @@ const experience = [
     }
   }
   @media (min-width: 1100px) {
-    /* Leaves the margin to the rope. */
+    /* The rope runs down the right margin, and the words leave it free. */
+    .on-grey {
+      padding-top: var(--section);
+    }
     .statement {
       max-width: min(21ch, 74vw - var(--side));
-    }
-    picture {
-      position: absolute;
-      top: 0;
-      right: 0;
-      width: min(27.8vw, 480px);
-      margin: 0;
     }
     section section {
       display: grid;
       grid-template-columns: 4fr 9fr;
       gap: 32px;
       max-width: 78%;
-      margin-top: 88px;
-      padding: 0;
+      margin-top: 64px;
     }
     section .statement ~ section:first-of-type {
       margin-top: 152px;

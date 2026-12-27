@@ -42,7 +42,11 @@ The privacy notice adds its statistics section by itself when the token is set. 
 | Colours, type, spacing | `src/styles/global.css`, explained in `DESIGN.md` |
 | CV | Edit `cv/cv.html`, then run `node cv/build.cjs` |
 | Where things hang on the rope | First screen and projects: `src/stage/layout.ts`. Outside work and contact: `src/stage/route-plan.ts` |
-| Still pictures of the rope | Run `node art/stills.cjs <address of the built site>` after moving anything on it |
-| Pictures and 3D models | `art/`; each script says at the top how to run it |
+| Still pictures of the rope | Run `node art/stills.cjs <address of the built site>` after moving or remodelling anything on it |
+| Project prints and the opened rope | `art/prints.html` and `art/prints.ts`, then run `node art/prints.cjs`, or `node art/prints.cjs rope` for the rope alone |
+| Preview image for shared links | Run `node art/share.cjs <address of the built site>` after changing the first screen |
+| Boot | `art/boot.py` (shape in `boot_shape.py`, colours in `boot_paint.py`), then `art/models.mjs`. Needs Blender 4.5 |
+| Racing helmet | `art/helmet.mjs`, then `art/helmet-paint.mjs` |
+| Other pictures and 3D models | `art/`; each script says at the top how to run it |
 
 The CV and `art/` scripts use the Playwright copy installed with the Claude skills on Jan's computer.

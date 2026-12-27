@@ -30,8 +30,7 @@ const models = {
   axe: ['ice-axe', 0.5, 768, 512, 512],
   phone: ['retro-flip-phone', 0.5, 1024, 512, 512],
   clipboard: ['clipboard', 0.8, 768, 512, 512],
-  boot: ['brown-hiking-boot', 0.5, 2048, 512, 2048],
-  helmet: ['black-motorcycle-helmet', 0.5, 1024, 0, 0],
+  boot: ['aequilibrium-boot', 0.28, 2048, 1024, 1152],
 };
 
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);

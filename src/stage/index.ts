@@ -1,5 +1,7 @@
 /* Draws the rope, moves it with the page and lets people grab what hangs on it. Loaded by start.ts. */
 import { Group } from 'three';
+import magdonSmall from '../assets/prints/magdon-phone.webp?url';
+import magdon from '../assets/prints/magdon.webp?url';
 import portfolioSmall from '../assets/prints/portfolio-phone.webp?url';
 import portfolio from '../assets/prints/portfolio.webp?url';
 import vendingSmall from '../assets/prints/vending-phone.webp?url';
@@ -8,7 +10,7 @@ import vyventSmall from '../assets/prints/vyvent-phone.webp?url';
 import vyvent from '../assets/prints/vyvent.webp?url';
 import { Chain, type Hanging, type Load } from './chain.ts';
 import {
-  type CharmId, giantWord, introShown, type Plan, plan, presence, PRINTS, pull, type Strand, things,
+  type CharmId, endsAt, giantWord, helloShown, introShown, type Plan, plan, presence, PRINTS, pull, type Strand, things,
 } from './layout.ts';
 import { draggable } from './drag';
 import { clamp, Press, smooth, Turn } from './motion.ts';
@@ -19,8 +21,8 @@ import { makeView } from './view';
 /** How far a thing may be dragged from where it hangs, in pixels. */
 const REACH = 260;
 /** The projects' pictures, and those with one panel in large type for prints narrower than this. */
-const PICTURES = [portfolio, vending, vyvent];
-const SMALL_PICTURES = [portfolioSmall, vendingSmall, vyventSmall];
+const PICTURES = [magdon, portfolio, vending, vyvent];
+const SMALL_PICTURES = [magdonSmall, portfolioSmall, vendingSmall, vyventSmall];
 const SMALL = 500;
 
 interface Piece {
@@ -43,6 +45,7 @@ export async function start(stage: HTMLElement, onLost: () => void) {
   const frame = stage.querySelector<HTMLElement>('[data-frame]')!;
   const canvas = stage.querySelector('canvas')!;
   const name = stage.querySelector<HTMLElement>('[data-name]')!;
+  const hello = stage.querySelector<HTMLElement>('[data-hello]')!;
   const intro = stage.querySelector<HTMLElement>('[data-intro]')!;
   const links = [...stage.querySelectorAll<HTMLAnchorElement>('[data-charm]')];
   const giants = [...stage.querySelectorAll<HTMLElement>('[data-giant]')];
@@ -61,8 +64,8 @@ export async function start(stage: HTMLElement, onLost: () => void) {
   let chains: Chain[] = [];
   let ropes: Rope[] = [];
   let pieces: Piece[] = [];
-  let homeEnds: Strand['ends'][] = [];
   let [w, h] = [0, 0];
+  let under = 0;
   let pulled = 0;
   let speed = 0;
 
@@ -76,7 +79,8 @@ export async function start(stage: HTMLElement, onLost: () => void) {
     for (const o of [name, ...giants]) o.style.transform = '';
     const letters = { top: name.offsetTop, height: name.offsetHeight };
     const top = Number.parseFloat(getComputedStyle(frame).getPropertyValue('--bar'));
-    layout = plan({ w, h, top, floor: letters.top + letters.height * (w < 700 ? 0.44 : 0.52) });
+    under = hello.offsetTop + hello.offsetHeight;
+    layout = plan({ w, h, top, name: letters, hello: under });
     frame.style.setProperty('--print-bottom', `${Math.round(layout.print.bottom)}px`);
 
     for (const rope of ropes) {
@@ -84,7 +88,6 @@ export async function start(stage: HTMLElement, onLost: () => void) {
       rope.dispose();
     }
     for (const piece of pieces) scene.remove(piece.body, ...piece.carabiners);
-    homeEnds = layout.strands.map((s) => s.ends.map((end) => ({ ...end })) as Strand['ends']);
     chains = layout.strands.map((s) => new Chain(s.ends, s.length, [...s.charms.map((c) => c.load), ...s.prints]));
     ropes = chains.map((chain) => new Rope(chain.nodes.length, clamp(5.6 * layout.scale, 4.4, 7)));
     for (const rope of ropes) scene.add(rope.mesh);
@@ -130,10 +133,11 @@ export async function start(stage: HTMLElement, onLost: () => void) {
     const dark = layout.tall ? 0.28 - 0.16 * clamp(pulled / layout.stops[1], 0, 1) : 0.5;
     ground(w, h * -0.3, h * 1.6, 90, 1, dark);
     for (const piece of pieces) piece.load.at = piece.home - layout.strands[piece.strand].direction * pulled;
+    chains[0].moveEnds(endsAt(layout.strands[0], pulled / layout.stops[1]));
     // On a phone the second rope leaves through the top while its things slide off to the right.
     if (chains[1]) {
       const up = smooth(pulled / (w * 0.9)) * (h * 0.75);
-      chains[1].moveEnds(homeEnds[1].map(({ x, y }) => ({ x, y: y - up })) as Strand['ends']);
+      chains[1].moveEnds(layout.strands[1].ends.map(({ x, y }) => ({ x, y: y - up })) as Strand['ends']);
     }
   }
 
@@ -230,6 +234,7 @@ export async function start(stage: HTMLElement, onLost: () => void) {
       word.style.opacity = `${opacity}`;
       word.style.visibility = shown ? 'visible' : 'hidden';
     });
+    hello.toggleAttribute('data-gone', !helloShown(pulled / gap));
     const here = introShown(pulled / gap);
     intro.style.opacity = `${here}`;
     intro.style.pointerEvents = here > 0.5 ? '' : 'none';
@@ -302,14 +307,16 @@ export async function start(stage: HTMLElement, onLost: () => void) {
     last = 0;
     wake();
   }).observe(stage);
-  new ResizeObserver(() => {
-    if (frame.clientWidth === w && frame.clientHeight === h) return;
+  const resized = new ResizeObserver(() => {
+    if (frame.clientWidth === w && frame.clientHeight === h && hello.offsetTop + hello.offsetHeight === under) return;
     grabbed = null;
     build();
     picture();
     last = 0;
     wake();
-  }).observe(frame);
+  });
+  resized.observe(frame);
+  resized.observe(hello);
   canvas.addEventListener('webglcontextlost', () => {
     near = false;
     onLost();

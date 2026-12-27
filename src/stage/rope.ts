@@ -71,8 +71,9 @@ export class Rope {
   constructor(
     count: number,
     readonly radius: number,
+    material?: MeshStandardMaterial,
   ) {
-    if (!sheath) {
+    if (!material && !sheath) {
       const [map, normalMap] = weave();
       map.colorSpace = SRGBColorSpace;
       sheath = new MeshStandardMaterial({ map, normalMap, roughness: 0.72, envMapIntensity: 0.75 });
@@ -92,7 +93,7 @@ export class Rope {
         index.push(i, i + 1, j, j, i + 1, j + 1);
       }
     geometry.setIndex(index);
-    this.mesh = new Mesh(geometry, sheath);
+    this.mesh = new Mesh(geometry, material ?? sheath);
     this.mesh.frustumCulled = false;
     this.mesh.castShadow = this.mesh.receiveShadow = true;
   }

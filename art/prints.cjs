@@ -1,10 +1,10 @@
 /*
-  Bakes the artwork that hangs on the rope: the three project prints, the screens of the laptop and the phone, the sheet on the clipboard,
-  and the two sides of the keychain with its outline. Needs Playwright (the copy installed with the Claude skills),
-  cwebp and pdftoppm.   node art/prints.cjs
+  Bakes the artwork that hangs on the rope: the prints of the four projects, the screens of the laptop and the phone, the sheet on the clipboard,
+  and the two sides of the keychain with its outline. Also the opened rope that runs into "About me", drawn by art/prints.ts, for which port 4874 has to be free. Needs Playwright (the copy installed with the Claude skills),
+  cwebp and pdftoppm.   node art/prints.cjs, or only the opened rope: node art/prints.cjs rope
 */
-const { execFileSync } = require('node:child_process');
-const { mkdtempSync, readFileSync, writeFileSync } = require('node:fs');
+const { execFileSync, spawn } = require('node:child_process');
+const { mkdirSync, mkdtempSync, readFileSync, writeFileSync } = require('node:fs');
 const { homedir, tmpdir } = require('node:os');
 const { join } = require('node:path');
 const { chromium } = require(join(homedir(), '.claude/skills/playwright-skill/node_modules/playwright'));
@@ -14,7 +14,7 @@ const temp = mkdtempSync(join(tmpdir(), 'prints-'));
 const webp = (png, to, quality, ...more) =>
   execFileSync('cwebp', ['-quiet', '-m', '6', '-q', String(quality), ...more, png, '-o', join(root, 'src/assets', to)]);
 
-(async () => {
+const artwork = async () => {
   execFileSync('pdftoppm', ['-r', '110', '-png', '-singlefile', join(root, 'public/cv/Jan-Jirak-CV.pdf'), join(temp, 'cv')]);
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1700, height: 1200 } });
@@ -27,6 +27,8 @@ const webp = (png, to, quality, ...more) =>
   }, data(join(temp, 'cv.png'), 'png'));
   await page.waitForTimeout(300);
   for (const [id, to, quality, ...more] of [
+    ['magdon', 'prints/magdon.webp', 55],
+    ['magdon-phone', 'prints/magdon-phone.webp', 62, '-resize', '1100', '0'],
     ['portfolio', 'prints/portfolio.webp', 82],
     ['vending', 'prints/vending.webp', 82],
     ['vyvent', 'prints/vyvent.webp', 80],
@@ -131,4 +133,33 @@ const webp = (png, to, quality, ...more) =>
   writeFileSync(join(root, 'src/assets/stage/head-outline.json'), JSON.stringify(outline));
   console.log('outline points', outline.points.length, outline.tab);
   await browser.close();
+};
+
+const openedRope = async () => {
+  // Needs a browser that draws with the graphics card.
+  mkdirSync(join(root, 'src/assets/build'), { recursive: true });
+  const vite = spawn('npx', ['vite', '--port', '4874', '--strictPort', '--bypass-lock'], { cwd: root, detached: true });
+  await new Promise((ready) => vite.stdout.on('data', (text) => /localhost/.test(text) && ready()));
+  const studio = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+  // The browser draws at most about 33 million pixels, and the wide picture would have more at a density of 3.
+  for (const [name, width, height, out] of [
+    ['build-wide', 1640, 2560, 2460],
+    ['build-middle', 1640, 1560, 2200],
+    ['build-phone', 450, 930, 1200],
+  ]) {
+    const page = await studio.newPage({ viewport: { width, height }, deviceScaleFactor: name === 'build-wide' ? 2 : 3 });
+    page.on('pageerror', (e) => console.log(name, e.message));
+    await page.goto(`http://localhost:4874/art/prints.opened.html?${name}`);
+    await page.waitForFunction(() => document.title === 'ok');
+    const png = join(temp, `${name}.png`);
+    await page.screenshot({ path: png, omitBackground: true });
+    webp(png, `build/${name}.webp`, 70, '-alpha_q', '70', '-resize', String(out), '0');
+  }
+  process.kill(-vite.pid);
+  await studio.close();
+};
+
+(async () => {
+  if (process.argv[2] !== 'rope') await artwork();
+  await openedRope();
 })();

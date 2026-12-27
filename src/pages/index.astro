@@ -1,5 +1,6 @@
 ---
 import Background from '../components/Background.astro';
+import Build from '../components/Build.astro';
 import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
@@ -12,12 +13,13 @@ import '../styles/route.css';
 
 <Base
   title="Jan Jirák, aspiring business and data analyst in Ostrava"
-  description="Jan Jirák studies applied informatics in Ostrava and is looking for his first full job as a business or data analyst. Projects in SQL and Python, experience and contact."
+  description="Jan Jirák studies applied informatics in Ostrava and is looking for his first full job as a business or data analyst. He also builds websites and apps."
 >
   <a class="skip" href="#content">Skip to content</a>
   <Header home />
   <main id="content">
     <Stage />
+    <Build />
     <Background />
     <div class="route" data-route>
       <Outside />

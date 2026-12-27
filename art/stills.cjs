@@ -1,6 +1,6 @@
 /*
-  Photographs both ropes for people who get no moving ones (no script, no WebGL, reduced motion), and the ropes that lie
-  still for everyone: across "About me" and on the 404 page. Prints where each thing hangs, in percent of the scene, for stage.css.
+  Photographs both ropes for people who get no moving ones (no script, no WebGL, reduced motion), and the rope
+  that lies still for everyone on the 404 page. Prints where each thing hangs, in percent of the scene, for stage.css.
     npx astro build --outDir /tmp/site && npx astro preview --outDir /tmp/site --port 4872
     node art/stills.cjs http://localhost:4872
 */
@@ -31,15 +31,19 @@ const only = (page, selector) =>
 (async () => {
   const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
   for (const [name, width, height, foot, out] of [
-    ['rope-wide', 1440, 900, 148, 2400],
-    ['rope-low', 1440, 644, 148, 2400],
-    ['rope-phone', 390, 844, 212, 960],
-    ['rope-short', 390, 664, 212, 960],
+    ['rope-wide', 1440, 900, 110, 2400],
+    ['rope-low', 1440, 679, 110, 2400],
+    ['rope-side', 1440, 534, 110, 2400],
+    ['rope-phone', 390, 844, 98, 960],
+    ['rope-short', 390, 664, 98, 960],
   ]) {
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 3 });
     await page.goto(process.argv[2]);
     await page.waitForSelector('[data-stage][data-ready]', { state: 'attached' });
+    // On a phone on its side the picture stands under the speech bubble, so its rope hangs level.
+    if (name === 'rope-side') await page.addStyleTag({ content: '.hello { height: 64px; padding: 0 !important; overflow: hidden }' });
     await page.waitForTimeout(7000);
+    console.log(name, 'the bubble ends at', await page.evaluate(() => document.querySelector('[data-hello]').offsetHeight));
     const places = await page.evaluate(
       ([w, h]) =>
         [...document.querySelectorAll('[data-charm]')].map((a) => {
@@ -78,11 +82,7 @@ const only = (page, selector) =>
 
   const vite = spawn('npx', ['vite', '--port', '4875', '--strictPort'], { cwd: root, detached: true });
   await new Promise((ready) => vite.stdout.on('data', (text) => /localhost/.test(text) && ready()));
-  for (const [name, out] of [
-    ['loose', 1200],
-    ['about-wide', 960],
-    ['about-phone', 1100],
-  ]) {
+  for (const [name, out] of [['loose', 1200]]) {
     const page = await browser.newPage({ viewport: { width: 700, height: 2100 }, deviceScaleFactor: 3 });
     page.on('pageerror', (e) => console.log(e.message));
     await page.goto(`http://localhost:4875/art/ropes.html?${name}`);

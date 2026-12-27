@@ -18,11 +18,13 @@ const out = join(__dirname, '../public');
   await page.goto(process.argv[2]);
   await page.waitForSelector('[data-ready]', { state: 'attached' });
   await page.evaluate(() => {
-    document.querySelector('.rail').style.display = 'none';
+    document.querySelector('.rail nav').style.display = 'none';
     document.querySelector('.actions').style.display = 'none';
-    const text = document.querySelector('.intro p');
-    text.textContent = 'Looking for my first full job as a business or data analyst';
-    Object.assign(text.style, { font: '500 34px/1.25 var(--text)', letterSpacing: '-0.015em', maxWidth: 'none' });
+    document.querySelector('.frame').style.setProperty('--foot', '34px');
+    // The picture is shown small, so the bubble is larger here than on the page. The rope makes room by itself.
+    document.querySelector('.bubble').style.maxWidth = '820px';
+    for (const text of document.querySelectorAll('.bubble p')) text.style.fontSize = text.matches('.entry') ? '36px' : '25px';
+    document.querySelector('.brand').style.fontSize = '25px';
     for (const label of document.querySelectorAll('.charms span')) label.style.display = 'none';
   });
   await page.waitForTimeout(7000);

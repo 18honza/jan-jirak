@@ -280,10 +280,11 @@ export class Chain {
     const [ta, tb] = [1 - t, t];
     const dx = p.x - (a.x * ta + b.x * tb);
     let dy = p.y - (a.y * ta + b.y * tb);
-    // A hard swing must not leave a carabiner standing on top of the rope.
+    // A hard swing must not leave a carabiner standing on top of the rope, or stuck lying beside it.
+    const under = length * 0.1;
     if (dy < 0) {
-      p.y = p.py = p.y - dy;
-      dy = 0;
+      p.y = p.py = p.y - dy + under;
+      dy = under;
     }
     const d = Math.hypot(dx, dy) || 1e-6;
     const k = (d - length) / d / (a.w * ta * ta + b.w * tb * tb + p.w);

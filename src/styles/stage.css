@@ -3,7 +3,7 @@
   the stage to the window; stage/index.ts then moves everything in it.
 */
 :root {
-  --stage: 435svh; /* one window, plus SCREENS in stage/layout.ts */
+  --stage: 535svh; /* one window, plus SCREENS in stage/layout.ts */
 }
 .stage {
   position: relative;
@@ -23,9 +23,78 @@
   letter-spacing: -0.045em;
   white-space: nowrap;
 }
-.scene {
-  --ratio: 1440 / 752;
+/* The words about Jan, said by his name in the header. In the still version the picture starts right under them. */
+.frame {
+  display: grid;
+  grid-template: minmax(var(--under), auto) auto auto / minmax(0, 1fr);
+  --ratio: 1440 / 790;
+  --under: 15.3vw; /* how far down the picture the rope leaves room for the bubble */
+}
+.hello {
+  --out: 8px;
+  --pad: 16px;
   position: relative;
+  z-index: 2;
+  padding: calc(var(--bar) + 3px) var(--side) 12px;
+  padding-inline: calc(var(--side) - var(--out));
+  pointer-events: none;
+}
+.bubble {
+  position: relative;
+  width: fit-content;
+  max-width: 374px;
+  padding: 12px var(--pad) 15px;
+  border-radius: 22px;
+  background: var(--on-dark);
+  color: var(--on-light);
+  pointer-events: auto;
+  user-select: text;
+}
+.bubble::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: calc(var(--out) + 26px);
+  width: 24px;
+  height: 24px;
+  border-radius: 5px 0;
+  background: inherit;
+  rotate: 45deg;
+}
+.bubble p {
+  position: relative;
+  font-size: var(--small);
+  line-height: 1.35;
+}
+.bubble .entry {
+  margin-bottom: 3px;
+  font-size: calc(var(--entry) * 1.15);
+  font-weight: 600;
+  line-height: 1.2;
+}
+@media (min-width: 700px) {
+  .hello {
+    /* So the text inside lines up with the name above. */
+    --out: 20px;
+    --pad: 20px;
+  }
+}
+@media (max-height: 799px) {
+  .bubble {
+    padding-block: 9px 12px;
+  }
+  .bubble p {
+    font-size: 0.875rem;
+    line-height: 1.32;
+  }
+  .bubble .entry {
+    margin-bottom: 1px;
+    font-size: var(--entry);
+  }
+}
+.scene {
+  position: relative;
+  margin-top: calc(-1 * var(--under));
   aspect-ratio: var(--ratio);
 }
 .scene .giant {
@@ -62,29 +131,29 @@
 }
 /* Where the things hang in the still picture, as printed by art/stills.cjs. */
 [data-charm='laptop'] {
-  inset: 38.2% auto auto 4.2%;
-  width: 16.4%;
-  height: 27.4%;
+  inset: 48.2% auto auto 4.7%;
+  width: 15.5%;
+  height: 24.6%;
 }
 [data-charm='axe'] {
-  inset: 39.9% auto auto 27.6%;
-  width: 8.1%;
-  height: 38.8%;
+  inset: 48.2% auto auto 27.7%;
+  width: 7.6%;
+  height: 34.9%;
 }
 [data-charm='head'] {
-  inset: 40.3% auto auto 42%;
-  width: 16.4%;
-  height: 35.9%;
+  inset: 45.0% auto auto 42.2%;
+  width: 15.5%;
+  height: 32.2%;
 }
 [data-charm='phone'] {
-  inset: 45.6% auto auto 65.1%;
-  width: 6.4%;
-  height: 28.5%;
+  inset: 46.1% auto auto 65.5%;
+  width: 6.0%;
+  height: 25.5%;
 }
 [data-charm='clipboard'] {
-  inset: 35.1% auto auto 81%;
-  width: 11.1%;
-  height: 30.1%;
+  inset: 33.4% auto auto 81.2%;
+  width: 10.5%;
+  height: 27.0%;
 }
 /* The picture is too small here for these names beside their neighbours in one line. */
 @media (max-width: 1099px) {
@@ -94,8 +163,9 @@
   }
 }
 @media (max-width: 699px) {
-  .scene {
-    --ratio: 390 / 632;
+  .frame {
+    --ratio: 390 / 746;
+    --under: 51.3vw;
   }
   .charms a {
     font-size: 0.8125rem;
@@ -106,36 +176,36 @@
     bottom: calc(100% + 6px);
   }
   [data-charm='laptop'] {
-    inset: 26.9% auto auto 3%;
-    width: 41.3%;
-    height: 22.2%;
+    inset: 38.4% auto auto 3.8%;
+    width: 39.8%;
+    height: 18.1%;
   }
   [data-charm='laptop'] span {
     bottom: calc(100% + 18px);
   }
   [data-charm='axe'] {
-    inset: 26% auto auto 46.2%;
-    width: 20.3%;
-    height: 31.5%;
+    inset: 37.7% auto auto 46.6%;
+    width: 19.5%;
+    height: 25.7%;
   }
   [data-charm='head'] {
-    inset: 62.8% auto auto 13.1%;
-    width: 41.3%;
-    height: 29.1%;
+    inset: 69.4% auto auto 13.7%;
+    width: 39.8%;
+    height: 23.8%;
   }
   [data-charm='phone'] {
-    inset: 25.8% auto auto 75.3%;
-    width: 16.1%;
-    height: 23.1%;
+    inset: 37.5% auto auto 75.5%;
+    width: 15.5%;
+    height: 18.9%;
   }
   [data-charm='phone'] span {
     left: calc(50% + 9px);
     bottom: calc(100% + 1px);
   }
   [data-charm='clipboard'] {
-    inset: 64.4% auto auto 61.7%;
-    width: 28%;
-    height: 24.4%;
+    inset: 70.7% auto auto 61.9%;
+    width: 27.0%;
+    height: 19.9%;
   }
   [data-charm='axe'] span {
     width: min-content;
@@ -159,85 +229,120 @@
   }
 }
 @media (max-width: 699px) and (min-aspect-ratio: 53/100) {
-  .scene {
-    --ratio: 390 / 452;
+  .frame {
+    --ratio: 390 / 566;
+    --under: 46.7vw;
   }
   [data-charm='laptop'] {
-    inset: 28.5% auto auto 10.2%;
-    width: 27.1%;
-    height: 20.4%;
+    inset: 42.8% auto auto 10.2%;
+    width: 27.0%;
+    height: 16.3%;
   }
   [data-charm='axe'] {
-    inset: 28.1% auto auto 49.7%;
+    inset: 42.6% auto auto 49.7%;
     width: 13.3%;
-    height: 28.9%;
+    height: 23.0%;
   }
   [data-charm='head'] {
-    inset: 61.9% auto auto 20.1%;
-    width: 27.1%;
-    height: 26.8%;
+    inset: 71.0% auto auto 20.2%;
+    width: 27.0%;
+    height: 21.3%;
   }
   [data-charm='phone'] {
-    inset: 27.1% auto auto 77.5%;
+    inset: 41.7% auto auto 77.5%;
     width: 11.3%;
-    height: 21.2%;
+    height: 16.9%;
   }
   [data-charm='clipboard'] {
-    inset: 63.1% auto auto 66%;
-    width: 18.4%;
-    height: 22.4%;
+    inset: 71.9% auto auto 66.0%;
+    width: 18.3%;
+    height: 17.8%;
   }
 }
-/* Low windows, down to a phone on its side: a flatter picture, so the sentence under it stays in the window. */
+/* Low windows: a flatter picture, so the actions under it stay in the window. */
 @media (min-aspect-ratio: 17/10) {
-  .scene {
-    --ratio: 1440 / 496;
+  .frame {
+    --ratio: 1440 / 569;
+    --under: 13.9vw;
   }
   .scene .giant {
-    font-size: 20.1vw;
+    font-size: 21.2vw;
   }
   [data-charm='laptop'] {
-    inset: 34.4% auto auto 7.5%;
-    width: 10.1%;
-    height: 25.7%;
+    inset: 51.4% auto auto 7.9%;
+    width: 9.2%;
+    height: 20.3%;
   }
   [data-charm='axe'] {
-    inset: 39.5% auto auto 29%;
-    width: 5%;
-    height: 36.4%;
+    inset: 52.8% auto auto 29.2%;
+    width: 4.5%;
+    height: 28.7%;
   }
   [data-charm='head'] {
-    inset: 41.1% auto auto 44.9%;
-    width: 10.1%;
-    height: 33.7%;
+    inset: 49.7% auto auto 45.4%;
+    width: 9.2%;
+    height: 26.6%;
   }
   [data-charm='phone'] {
-    inset: 44.7% auto auto 66.5%;
-    width: 4%;
-    height: 26.7%;
+    inset: 48.2% auto auto 66.7%;
+    width: 3.6%;
+    height: 21.0%;
   }
   [data-charm='clipboard'] {
-    inset: 31.6% auto auto 83%;
-    width: 6.9%;
-    height: 28.2%;
+    inset: 33.6% auto auto 83.4%;
+    width: 6.2%;
+    height: 22.2%;
   }
-  @media (max-height: 479px) {
-    .scene [data-charm='clipboard'] span {
-      left: auto;
-      right: calc(50% + 1.8vw);
-      width: auto;
-      white-space: nowrap;
-    }
+}
+/* A phone on its side: the rope hangs level right under the bubble, and the actions stand beside the bubble. */
+@media (min-aspect-ratio: 17/10) and (max-height: 479px) {
+  .frame {
+    --ratio: 1440 / 424;
+    --under: 4.4vw;
+  }
+  .hello {
+    grid-area: 1 / 1;
+  }
+  .bubble {
+    max-width: calc(100vw - 2 * var(--side) - 290px);
+  }
+  .scene .giant {
+    font-size: 16.7vw;
+  }
+  [data-charm='laptop'] {
+    inset: 30.3% auto auto 7.7%;
+    width: 9.7%;
+    height: 28.6%;
+  }
+  [data-charm='axe'] {
+    inset: 40.0% auto auto 29.1%;
+    width: 4.7%;
+    height: 40.6%;
+  }
+  [data-charm='head'] {
+    inset: 42.1% auto auto 45.2%;
+    width: 9.7%;
+    height: 37.5%;
+  }
+  [data-charm='phone'] {
+    inset: 45.8% auto auto 66.6%;
+    width: 3.8%;
+    height: 29.7%;
+  }
+  [data-charm='clipboard'] {
+    inset: 30.0% auto auto 83.2%;
+    width: 6.5%;
+    height: 31.4%;
+  }
+  .scene [data-charm='clipboard'] span {
+    left: auto;
+    right: calc(50% + 1.8vw);
+    width: auto;
+    white-space: nowrap;
   }
 }
 .intro {
-  display: grid;
-  gap: 20px 48px;
-  padding: 24px var(--side) 32px;
-}
-.intro p {
-  max-width: 46ch;
-  line-height: 1.4;
+  padding: 20px var(--side) 28px;
 }
 .mark {
   position: absolute;
@@ -273,22 +378,22 @@
   margin-top: 8px;
 }
 
-@media (min-width: 900px), (min-width: 600px) and (max-height: 479px) {
+@media (min-width: 700px) {
   .intro {
-    grid-template-columns: 1fr auto;
-    align-items: end;
-    padding-bottom: 36px;
+    padding-block: 24px 36px;
   }
 }
-@media (max-height: 479px) {
-  .scene {
-    margin-top: 6px;
+@media (min-width: 900px) {
+  .actions {
+    justify-content: end;
   }
+}
+@media (min-aspect-ratio: 17/10) and (max-height: 479px) {
   .intro {
-    padding-block: 8px 14px;
-  }
-  .intro p {
-    font-size: 1rem;
+    z-index: 2;
+    grid-area: 1 / 1;
+    place-self: center end;
+    padding-block: calc(var(--bar) + 3px) 12px;
   }
 }
 @media (min-width: 900px) {
@@ -308,7 +413,8 @@
       height: var(--stage);
     }
     .frame {
-      --foot: 212px;
+      --foot: 98px;
+      display: block;
       position: sticky;
       top: 0;
       height: 100svh;
@@ -326,8 +432,27 @@
     .stage[data-ready] canvas {
       opacity: 1;
     }
+    .hello {
+      position: absolute;
+      inset: 0 0 auto;
+      transform-origin: calc(var(--side) + 38px) calc(var(--bar) - 8px);
+      transition:
+        scale 420ms var(--pop),
+        opacity 120ms ease;
+    }
+    .hello[data-gone] {
+      scale: 0.86;
+      opacity: 0;
+      transition:
+        scale 160ms var(--ease-out),
+        opacity 140ms ease;
+    }
+    .hello[data-gone] .bubble {
+      pointer-events: none;
+    }
     .scene {
       position: absolute;
+      margin: 0;
       inset: 0 0 var(--foot);
       aspect-ratio: auto;
     }
@@ -345,6 +470,12 @@
       .scene {
         --fit: min(100vw, (100svh - var(--foot) + 24px) * var(--ratio));
         --edge: calc((100vw - var(--fit)) / 2);
+      }
+      /* The bubble takes a line more here, so the picture hangs lower. */
+      @media (max-width: 339px) {
+        .scene {
+          --fit: min(100vw, (100svh - var(--foot) - 208px) * 0.7);
+        }
       }
       .scene picture,
       &:not([data-ready]) .charms {
@@ -373,9 +504,7 @@
       position: absolute;
       z-index: 2;
       inset: auto 0 0;
-      min-height: var(--foot);
-      align-content: start;
-      user-select: text;
+      height: var(--foot);
     }
 
     .charms {
@@ -470,7 +599,7 @@
 
     @media (min-width: 700px) and (min-aspect-ratio: 85/100) {
       .frame {
-        --foot: 148px;
+        --foot: 110px;
       }
       .passage > .giant {
         top: 19svh;
@@ -500,6 +629,23 @@
         }
       }
     }
+  }
+}
+/* The bubble arrives like a message, while the rope comes to rest. */
+@media (prefers-reduced-motion: no-preference) {
+  .hello {
+    --pop: linear(0, 0.33 11%, 0.8 25%, 1.03 37%, 1.07 45%, 1.05 56%, 1.005 74%, 0.995 84%, 1);
+  }
+  .bubble {
+    transform-origin: calc(var(--out) + 38px) -10px;
+    animation:
+      grow 520ms 800ms var(--pop) backwards,
+      appear 120ms 800ms ease backwards;
+  }
+}
+@keyframes grow {
+  from {
+    scale: 0.4;
   }
 }
 @keyframes appear {

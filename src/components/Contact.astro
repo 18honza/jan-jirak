@@ -6,6 +6,7 @@ import { links, mailto, tel } from '../data/links';
   <div class="wrap">
     <div class="beside">
       <h2 class="display" id="contact-title">Write or call.</h2>
+      <p>About an analyst job, or a website or app you need.</p>
       <ul>
         <li><a href={tel}>{links.phone}</a></li>
         <li><a href={links.linkedin}>LinkedIn</a></li>
@@ -38,8 +39,13 @@ import { links, mailto, tel } from '../data/links';
     max-width: 6ch;
     font-size: min(var(--display), 13vw);
   }
+  .beside p {
+    max-width: 30ch;
+    text-wrap: balance;
+    margin-top: 20px;
+  }
   ul {
-    margin-top: 24px;
+    margin-top: 16px;
   }
   li a {
     display: inline-block;

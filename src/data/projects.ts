@@ -1,3 +1,5 @@
+import magdonSmall from '../assets/prints/magdon-phone.webp';
+import magdon from '../assets/prints/magdon.webp';
 import portfolioSmall from '../assets/prints/portfolio-phone.webp';
 import portfolio from '../assets/prints/portfolio.webp';
 import vendingSmall from '../assets/prints/vending-phone.webp';
@@ -8,6 +10,17 @@ import { links } from './links';
 
 /* `small` shows one panel of `image` in large type, for narrow windows. */
 export const projects = [
+  {
+    id: 'magdon',
+    giant: 'Magdon',
+    name: 'Magdon Design',
+    text: 'The website of a graphic design, photo and video studio in Ostrava. I did all of the website work.',
+    notes: ['In Czech.', "The photos and printed work on it are the studio's."],
+    link: { href: links.magdon, label: 'Visit magdon.cz' },
+    image: magdon,
+    small: magdonSmall,
+    alt: 'The first screen of magdon.cz, with a row of printed catalogues and guides on dark wood. Its headline, “Dáváme vaší prezentaci profesionální podobu.”, means “We give your presentation a professional look.”',
+  },
   {
     id: 'portfolio',
     giant: 'Portfolio',

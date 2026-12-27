@@ -1,0 +1,172 @@
+---
+import ropeMiddle from '../assets/build/build-middle.webp';
+import ropePhone from '../assets/build/build-phone.webp';
+import ropeWide from '../assets/build/build-wide.webp';
+import { links, mailto, tel } from '../data/links';
+---
+
+<section id="build" class="on-charcoal" aria-labelledby="build-title">
+  <div class="wrap">
+    <h2 class="display" id="build-title">I also build websites and apps.</h2>
+    <ul>
+      <li>
+        <h3 class="name">Websites</h3>
+        <div>
+          <p>Magdon Design, the first project above, is live.</p>
+          <a class="link" href={links.magdon}>Visit magdon.cz</a>
+        </div>
+      </li>
+      <li>
+        <h3 class="name">Web apps</h3>
+        <div>
+          <p>Vyvent, the event ticket marketplace above, from catalogue to checkout.</p>
+          <p class="quiet">Prototype with mock data, not a live product.</p>
+          <a class="link" href={links.repos.vyvent}>View the prototype on GitHub</a>
+        </div>
+      </li>
+      <li>
+        <h3 class="name">Mobile and desktop apps</h3>
+        <p>I build these too. Tell me what yours should do.</p>
+      </li>
+    </ul>
+    <div class="actions">
+      <a class="button" href={`${mailto}?subject=Website%20or%20app%20project`}>Email Jan about a project</a>
+      <a class="link" href={tel}>{links.phone}</a>
+    </div>
+  </div>
+  <div class="opened">
+    <picture>
+      <source media="(max-width: 699px)" srcset={ropePhone.src} width={ropePhone.width} height={ropePhone.height} />
+      <source media="(max-width: 1099px)" srcset={ropeMiddle.src} width={ropeMiddle.width} height={ropeMiddle.height} />
+      <img src={ropeWide.src} width={ropeWide.width} height={ropeWide.height} alt="" loading="lazy" />
+    </picture>
+    <div class="wrap">
+      <h3 class="display">Agents from OpenAI and Anthropic, <span>on one rope.</span></h3>
+      <p>
+        I made a custom skill and a workflow that orchestrates several AI agents from both companies. This site was built
+        with it.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  section {
+    /* The rope hangs out of this part and over the next one, "About me". */
+    position: relative;
+    z-index: 1;
+    overflow-x: clip;
+    padding-top: var(--section);
+    /* The same grain as the stage above, so no edge shows between them. */
+    background-image: url('../assets/grain.png');
+  }
+  h2 {
+    max-width: 18ch;
+  }
+  ul {
+    margin-top: 36px;
+  }
+  li {
+    display: grid;
+    gap: 8px 32px;
+    padding-block: 20px;
+    border-top: 1px solid var(--rule);
+  }
+  li .link {
+    margin-bottom: -11px;
+  }
+  .actions {
+    flex-direction: column;
+    align-items: start;
+    gap: 8px;
+    margin-top: 32px;
+  }
+
+  /* Its height follows the picture, so the lower edge meets the rope at the same place in every window. */
+  .opened {
+    position: relative;
+    aspect-ratio: 390 / 705;
+    margin-top: 64px;
+    view-timeline-name: --opened;
+  }
+  picture {
+    position: absolute;
+    inset: 0 0 auto;
+    pointer-events: none;
+  }
+  /* The picture is wider than the page on both sides, so the rope can be pulled through it. */
+  img {
+    width: calc(100% * 450 / 390);
+    max-width: none;
+    height: auto;
+    margin-left: calc(-100% * 30 / 390);
+  }
+  /* The words stand under the strands, left of the rope. */
+  .opened .wrap {
+    position: relative;
+    padding-block: calc(100% * 308 / 390) 40px;
+  }
+  .opened h3 {
+    font-size: 13.8vw;
+  }
+  .opened span {
+    white-space: nowrap;
+  }
+  .opened p {
+    max-width: min(44ch, 72vw);
+    margin-top: 28px;
+  }
+
+  @media (min-width: 700px) {
+    ul {
+      margin-top: 56px;
+    }
+    li {
+      grid-template-columns: 5fr 6fr;
+      padding-block: 24px 28px;
+    }
+    .actions {
+      flex-direction: row;
+      align-items: center;
+      gap: 28px;
+    }
+    .opened {
+      aspect-ratio: 1440 / 1060;
+      margin-top: 96px;
+    }
+    img {
+      width: calc(100% * 1640 / 1440);
+      margin-left: calc(-100% * 100 / 1440);
+    }
+    /* The words start under the strands and end left of the rope. */
+    .opened .wrap {
+      padding-block: 30vw 56px;
+    }
+    .opened h3 {
+      max-width: 6em;
+      font-size: min(var(--display), 6.4vw);
+    }
+    .opened p {
+      max-width: min(44ch, 62vw);
+    }
+  }
+
+  /* Scrolling pulls the rope to the right through the picture. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      img {
+        /* Written out: the build would put the timeline into the short form, which browsers reject. */
+        animation-name: pull;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --opened;
+        animation-range: entry 0% cover 55%;
+      }
+    }
+  }
+  @keyframes pull {
+    from {
+      transform: translateX(-5vw);
+    }
+  }
+</style>

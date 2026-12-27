@@ -2,18 +2,28 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Chain } from '../src/stage/chain.ts';
-import { charmIds, giantWord, introShown, plan, presence, pull, things } from '../src/stage/layout.ts';
+import { charmIds, endsAt, giantWord, helloShown, introShown, plan, presence, pull, things } from '../src/stage/layout.ts';
 import { Press } from '../src/stage/motion.ts';
 import { route, thingIds } from '../src/stage/route-plan.ts';
 
-const windows = {
-  desktop: { w: 1440, h: 900, top: 64, floor: 600 },
-  wide: { w: 1920, h: 1080, top: 64, floor: 740 },
-  laptop: { w: 1280, h: 720, top: 64, floor: 450 },
-  tablet: { w: 820, h: 1180, top: 64, floor: 800 },
-  phone: { w: 390, h: 844, top: 56, floor: 581 },
-  'short phone': { w: 390, h: 664, top: 56, floor: 401 },
+/** `hello` is where the speech bubble ends in a browser, with the air it keeps below itself. */
+const screen = (w, h, hello) => {
+  const foot = w >= 700 && w / h >= 0.85 ? 110 : 98;
+  const height = Math.min(0.27 * w, 0.45 * h) * 0.86;
+  return { w, h, top: w < 700 ? 56 : 64, name: { top: h - foot - height, height }, hello };
 };
+const windows = {
+  desktop: screen(1440, 900, 220),
+  wide: screen(1920, 1080, 220),
+  laptop: screen(1280, 720, 200),
+  'low laptop': screen(1366, 650, 200),
+  tablet: screen(820, 1180, 220),
+  phone: screen(390, 844, 200),
+  'short phone': screen(390, 664, 182),
+  'small phone': screen(320, 640, 203),
+};
+/** The box of the speech bubble in the layout above. */
+const bubble = ({ w, hello }) => ({ right: w < 700 ? w - 12 : 394, bottom: hello - 12 });
 
 /** Builds the ropes of a plan and lets them come to rest. */
 function hang(p, stop = 0) {
@@ -22,7 +32,7 @@ function hang(p, stop = 0) {
       ...load,
       at: load.at - strand.direction * p.stops[stop],
     }));
-    const chain = new Chain(strand.ends, strand.length, loads);
+    const chain = new Chain(endsAt(strand, stop), strand.length, loads);
     chain.settle();
     return { strand, chain };
   });
@@ -43,7 +53,7 @@ for (const [name, size] of Object.entries(windows)) {
     assert.deepEqual(all.map((b) => b.id).sort(), [...charmIds].sort());
     for (const b of all) {
       assert.ok(b.left >= 0 && b.right <= size.w, `${b.id} sticks out sideways: ${b.left} to ${b.right}`);
-      assert.ok(b.top > size.top && b.bottom < size.floor + 24, `${b.id} from ${b.top} to ${b.bottom}`);
+      assert.ok(b.top > size.top && b.bottom < size.name.top + size.name.height * 0.65, `${b.id} from ${b.top} to ${b.bottom}`);
       assert.ok(b.right - b.left >= 32 && b.bottom - b.top >= 44, `${b.id} is too small to tap`);
       for (const c of all) {
         if (b === c) continue;
@@ -53,16 +63,26 @@ for (const [name, size] of Object.entries(windows)) {
     }
   });
 
+  test(`${name}: at rest nothing hangs behind the speech bubble`, () => {
+    const p = plan(size);
+    const { right, bottom } = bubble(size);
+    for (const b of boxes(p)) assert.ok(b.left > right || b.top > bottom + 10, `${b.id} starts at ${b.left}, ${b.top}`);
+    for (const { chain } of hang(p))
+      for (const { x, y } of chain.nodes) if (x >= 0 && x <= right) assert.ok(y > bottom + 6, `the rope is at ${x}, ${y}`);
+  });
+
   test(`${name}: the rope stays under the header`, () => {
-    for (const stop of [0, 1, 2, 3])
+    // In a low window it comes closer, but still not to the words, which stand in the middle of the header.
+    const edge = size.w >= 700 && size.h < 700 ? size.top - 14 : size.top + 2;
+    for (const stop of [0, 1, 2, 3, 4])
       for (const { chain } of hang(plan(size), stop))
         for (const { x, y } of chain.nodes)
-          if (x >= 0 && x <= size.w) assert.ok(y > size.top + 2, `at stop ${stop} it is at ${x}, ${y}`);
+          if (x >= 0 && x <= size.w) assert.ok(y > edge, `at stop ${stop} it is at ${x}, ${y}`);
   });
 
   test(`${name}: at each project only its print hangs in the window`, () => {
     const p = plan(size);
-    for (const stop of [1, 2, 3]) {
+    for (const stop of [1, 2, 3, 4]) {
       const [{ strand, chain }] = hang(p, stop);
       chain.things.forEach((thing, i) => {
         const print = i - strand.charms.length;
@@ -106,27 +126,27 @@ test('the rope stays whole and calms down after a violent pull', () => {
 test('scrolling pulls the rope one way and rests at every project', () => {
   const { stops } = plan(windows.desktop);
   let last = 0;
-  for (let s = 0; s <= 3.4; s += 0.01) {
+  for (let s = 0; s <= 4.4; s += 0.01) {
     const t = pull(s, stops);
     assert.ok(t >= last);
     last = t;
   }
-  for (const stop of [1, 2, 3]) {
+  for (const stop of [1, 2, 3, 4]) {
     assert.equal(pull(stop, stops), stops[stop]);
     assert.equal(presence(pull(stop, stops), stop, stops), 1);
   }
-  for (let t = 0; t <= stops[3]; t += 10) {
-    const shown = [0, 1, 2, 3].filter((stop) => presence(t, stop, stops) > 0);
+  for (let t = 0; t <= stops[4]; t += 10) {
+    const shown = [0, 1, 2, 3, 4].filter((stop) => presence(t, stop, stops) > 0);
     assert.ok(shown.length < 2, 'texts of two projects never show together');
   }
   assert.equal(pull(-1, stops), 0);
-  assert.equal(pull(99, stops), stops[3]);
+  assert.equal(pull(99, stops), stops[4]);
   assert.ok(pull(0.05, stops) > 20, 'the first screen answers at once');
 });
 
 test('between two stops a giant word is always in the window, and texts never meet', () => {
   const { stops } = plan(windows.desktop);
-  for (let t = 0; t <= stops[3]; t += 10) {
+  for (let t = 0; t <= stops[4]; t += 10) {
     const words = stops.map((stop) => giantWord((stop - t) / stops[1]));
     // A word is about as wide as the window, so one that has moved less than that still shows.
     const seen = words.filter(({ opacity, shift }) => opacity > 0.95 && Math.abs(shift) < 0.8);
@@ -136,6 +156,17 @@ test('between two stops a giant word is always in the window, and texts never me
   }
   assert.deepEqual(giantWord(0), { shift: 0, opacity: 1, shown: true });
   assert.equal(introShown(0), 1);
+});
+
+test('the bubble leaves with the first screen, before the rope rises into its place', () => {
+  assert.ok(helloShown(0));
+  for (const stop of [1, 2, 3, 4]) assert.ok(!helloShown(stop));
+  for (const size of Object.values(windows)) {
+    const [strand] = plan(size).strands;
+    for (let away = 0; away <= 4; away += 0.01)
+      if (helloShown(away)) assert.deepEqual(endsAt(strand, away), strand.ends);
+    endsAt(strand, 1).forEach(({ y }, i) => assert.ok(Math.abs(y - strand.later[i].y) < 0.01));
+  }
 });
 
 test('a pressed thing gets a little smaller within 120 ms and grows back', () => {
@@ -151,13 +182,14 @@ test('a pressed thing gets a little smaller within 120 ms and grows back', () =>
 
 test('no carabiner ends up standing on top of the rope, however fast the page moves', () => {
   for (const size of Object.values(windows))
-    for (const frames of [4, 12, 30, 60]) {
+    for (const frames of [3.5, 4, 12, 30, 60]) {
       const p = plan(size);
       const [{ strand, chain }] = hang(p);
       const loads = chain.things.map((thing) => ({ thing, home: thing.load.at }));
       for (let i = 0; i < 300; i++) {
-        const pulled = p.stops[3] * Math.min(1, i / frames);
+        const pulled = p.stops[4] * Math.min(1, i / frames);
         for (const { thing, home } of loads) thing.load.at = home - strand.direction * pulled;
+        chain.moveEnds(endsAt(strand, pulled / p.stops[1]));
         chain.step(1 / 60);
       }
       const print = chain.things.at(-1);

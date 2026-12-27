@@ -6,6 +6,7 @@ import grain from '../assets/grain.png';
 import lowStill from '../assets/stills/rope-low.webp';
 import phoneStill from '../assets/stills/rope-phone.webp';
 import shortStill from '../assets/stills/rope-short.webp';
+import sideStill from '../assets/stills/rope-side.webp';
 import wideStill from '../assets/stills/rope-wide.webp';
 import '../styles/stage.css';
 
@@ -24,10 +25,26 @@ const moving = '(scripting: enabled) and (prefers-reduced-motion: no-preference)
 
 <section class="stage on-charcoal" data-stage aria-label="Introduction and projects">
   <div class="frame" data-frame>
+    <div class="hello" data-hello>
+      <div class="bubble">
+        <p class="entry">Hi, I'm Jan.</p>
+        <p>
+          I'm 20, I study applied informatics in Ostrava, and I'm looking for my first full job as a <b
+            >business or data analyst.</b
+          >
+        </p>
+      </div>
+    </div>
     <div class="scene">
       <h1 class="giant" data-name>Jan Jirák</h1>
       {/* Only loaded where the rope cannot move, and on slow connections until it can (see stage/start.ts). */}
       <picture data-still>
+        <source
+          media="(min-aspect-ratio: 17/10) and (max-height: 479px)"
+          srcset={sideStill.src}
+          width={sideStill.width}
+          height={sideStill.height}
+        />
         <source media="(min-aspect-ratio: 17/10)" srcset={lowStill.src} width={lowStill.width} height={lowStill.height} />
         <source
           media="(max-width: 699px) and (min-aspect-ratio: 53/100)"
@@ -51,10 +68,6 @@ const moving = '(scripting: enabled) and (prefers-reduced-motion: no-preference)
       </ul>
     </div>
     <div class="intro" data-intro>
-      <p>
-        I'm 20, I study applied informatics in Ostrava, and I'm looking for my first full job as a business or data
-        analyst.
-      </p>
       <div class="actions">
         <a class="button" href={mailto}>Email Jan</a>
         <a class="link" href={links.cv} download>Download CV</a>

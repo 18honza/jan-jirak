@@ -17,7 +17,7 @@ import bootModel from '../assets/stage/boot.glb?url';
 import helmetColor from '../assets/stage/helmet-color.webp?url';
 import helmetModel from '../assets/stage/helmet.glb?url';
 import type { Point } from './chain.ts';
-import { type Charm, charm, fit, knot, model, picture, shadows, shape, steel, tube, v } from './objects';
+import { type Charm, charm, fit, knot, line, model, picture, ring, shadows, shape, steel, tube, v } from './objects';
 import { Rope } from './rope';
 
 /** Height the boot and the helmet are modelled at. */
@@ -27,67 +27,55 @@ export const GEAR_HEIGHT = 300;
 const sling = (from: Vector3, body: Object3D, points: [number, number, number][]) =>
   tube([from, ...points.map((p) => body.localToWorld(v(...p)))]);
 
-/** Hung by its laces and heel, with the toe down. */
+/** Hung by its two top hooks, so its weight pulls the toe down. */
 export async function boot(): Promise<Charm> {
-  const body = await model(bootModel, bootColor, bootOrm, bootNormal, { metal: false, relief: 1.6 });
-  body.rotation.x = 0.36;
-  const { item } = fit(body, { height: GEAR_HEIGHT });
+  const body = await model(bootModel, bootColor, bootOrm, bootNormal, { relief: 1.2 });
+  body.rotation.x = 0.32;
+  const { item, holder } = fit(body, { height: GEAR_HEIGHT });
+  holder.position.z -= body.localToWorld(v(0, 6.3, 3.6)).z;
+  item.updateMatrixWorld(true);
   const apex = v(0, 46);
   item.add(
-    sling(apex, body, [[0, 0.83, -0.02]]),
-    sling(apex, body, [[0, 0.74, -0.84]]),
+    sling(apex, body, [[-1.12, 6.85, 3.5], [-1.4, 6.42, 3.45], [-1.38, 6.24, 3.52]]),
+    sling(apex, body, [[0.92, 6.85, 3.75], [1.16, 6.38, 3.78], [1.14, 6.18, 3.86]]),
     knot(46, 1.25),
   );
   return charm(item, 46, 0.95);
 }
 
-/**
-  Polished paint with a black visor. The model is one piece, so the visor is found by its place: between two lines that
-  run around the front of the helmet. The picture on it has old reflections painted in, so only part of it is used.
-*/
-async function paint() {
+/** Every part of the helmet is a mesh named after what it is made of. */
+async function helmetParts(): Promise<Record<string, MeshStandardMaterial>> {
   const map = await picture(helmetColor, { model: true });
-  const material = new MeshPhysicalMaterial({
-    map, color: '#4a4c50', metalness: 0, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.05,
-  });
-  material.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader
-      .replace('void main() {', 'varying vec3 vSpot;\nvoid main() {\nvSpot = position;');
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        'void main() {',
-        `varying vec3 vSpot;
-        float inVisor() {
-          vec2 low = vec2(vSpot.z - 0.12, vSpot.y + 0.18 + 0.2 * vSpot.z);
-          vec2 most = vec2(vSpot.z - 0.12, 0.33 - vSpot.y);
-          vec2 d = min(low, most);
-          return d.x < 0.16 && d.y < 0.16 ? 0.16 - length(0.16 - d) : min(d.x, d.y);
-        }
-        void main() {`,
-      )
-      .replace(
-        '#include <map_fragment>',
-        `float visor = inVisor();
-        float glass = smoothstep(-0.003, 0.003, visor);
-        float seam = 1.0 - smoothstep(0.006, 0.014, abs(visor));
-        vec3 worn = mix(vec3(0.85), texture2D(map, vMapUv).rgb * 1.6, 0.3);
-        diffuseColor.rgb = mix(diffuseColor.rgb * worn, vec3(0.004), max(glass, seam));`,
-      )
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.08, glass);');
+  // The lettering runs around the sides, where it is seen at a sharp angle.
+  map.anisotropy = 16;
+  return {
+    paint: new MeshPhysicalMaterial({ map, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.03 }),
+    label: new MeshStandardMaterial({ map, roughness: 0.6 }),
+    visor: new MeshPhysicalMaterial({ vertexColors: true, metalness: 1, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.02 }),
+    metal: new MeshStandardMaterial({ vertexColors: true, metalness: 1, roughness: 0.26 }),
+    rubber: new MeshStandardMaterial({ vertexColors: true, roughness: 0.55 }),
   };
-  return material;
 }
 
-/** Hung in a sling around the two pivots of its visor. */
+/** Hung from two cords tied around the pivots of its visor. */
 export async function helmet(): Promise<Charm> {
-  const body = await shape(helmetModel, await paint());
+  const parts = await helmetParts();
+  const body = await shape(helmetModel, parts.paint);
+  body.traverse((o) => {
+    if (o instanceof Mesh) o.material = parts[o.name] ?? parts.paint;
+  });
   body.rotation.x = 0.06;
   const { item } = fit(body, { height: GEAR_HEIGHT });
   const apex = v(0, 58);
-  for (const side of [-1, 1])
-    item.add(sling(apex, body, [[side * 0.44, 0.86, 0.02], [side * 0.72, 0.5, 0.03], [side * 0.83, 0.05, 0.03], [side * 0.81, -0.28, 0.03]]));
+  for (const side of [-1, 1]) {
+    const loop = ring(0.0475, 0.0056, line);
+    loop.position.set(side * 0.47, 0.121, 0.156);
+    loop.rotation.set(-0.141, side * 1.293, 0, 'YXZ');
+    body.add(loop);
+    item.add(sling(apex, body, [[side * 0.316, 0.423, 0.142], [side * 0.397, 0.309, 0.154], [side * 0.453, 0.203, 0.159], [side * 0.468, 0.166, 0.158]]));
+  }
   item.add(knot(58, 1.25));
-  return charm(item, 58, 0.62);
+  return charm(item, 58, 0.98);
 }
 
 const hanger = new MeshStandardMaterial({ color: '#c9ccd1', metalness: 0.75, roughness: 0.42 });
